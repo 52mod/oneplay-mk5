@@ -1,4 +1,4 @@
-// HyperCar — 顶层构建脚本
+// OnePlay MK5 — 顶层构建脚本
 // 基于 fw867/cardeck 重构：砍掉 VirtualDisplay/EGL 双屏合成，
 // CarLife(本机回环) → 零转码 → 宝马 AirPlay 直推；核心层 Rust。
 plugins {

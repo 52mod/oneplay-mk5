@@ -223,7 +223,7 @@
             android:exported="true"
             android:permission="android.permission.DUMP">
             <intent-filter>
-                <action android:name="io.github.hypercar.DEBUG_AMAP_LINK" />
+                <action android:name="com.example.oneplaymk5.DEBUG_AMAP_LINK" />
             </intent-filter>
         </receiver>
 

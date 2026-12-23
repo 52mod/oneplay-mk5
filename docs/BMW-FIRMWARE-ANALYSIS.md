@@ -112,7 +112,7 @@ RFCOMM 结束后，AirPlay 会话可以继续。已验证主动退出时整会�
 
 HyperCar 以车机及精确 SSID 保存成功会话实测的 BSSID、频率。与本轮信道冲突时跳过历史定向提示；定向请求无关联进展时在原总期限内回退一次 SSID-only。已关联而等地址时继续等待。换网、掉线和新凭据会使先前的 ctrl 证明失效。RFCOMM 的取消、首写、socket 关闭和首个 `0x4301` 交接均按连接归属处理。
 
-关联代码见 [手机身份](../app/src/main/java/io/github/hypercar/net/PhoneIdentitySnapshot.kt)、[ctrl 网络证明](../app/src/main/java/io/github/hypercar/net/CtrlNetworkProof.kt)、[RFCOMM](../app/src/main/java/io/github/hypercar/iap2/Iap2Bluetooth.kt)、[热点选择](../app/src/main/java/io/github/hypercar/net/WifiJoiner.kt)。
+关联代码见 [手机身份](../app/src/main/java/com/example/oneplaymk5/net/PhoneIdentitySnapshot.kt)、[ctrl 网络证明](../app/src/main/java/com/example/oneplaymk5/net/CtrlNetworkProof.kt)、[RFCOMM](../app/src/main/java/com/example/oneplaymk5/iap2/Iap2Bluetooth.kt)、[热点选择](../app/src/main/java/com/example/oneplaymk5/net/WifiJoiner.kt)。
 
 ### 已配对身份、SDP 和断开状态
 
@@ -186,7 +186,7 @@ ROOT 样本由模拟器资料打包，包含 MGU 的 `release` 配置，现场 B
 
    MGU 的盒子抓包在 Wi-Fi iAP2 上显示 32 字节挑战和 64 字节签名。ID8.5 实车日志中记录过 MFi 3 验签通过。蓝牙及 Wi-Fi 只有在配件证书和本轮挑战签名均通过时才回复认证成功。AirPlay 的 SAP 另行验证配件对本轮两个临时公钥的签名；iAP2 验证结果不能代替 SAP 验证。
 
-报文实现见 [CSM 字段与数组解析](../app/src/main/java/io/github/hypercar/iap2/Iap2Messages.kt)、[蓝牙会话](../app/src/main/java/io/github/hypercar/iap2/Iap2SenderSession.kt)、[Wi-Fi iAP2](../app/src/main/java/io/github/hypercar/iap2/WifiIap2Protocol.kt)。
+报文实现见 [CSM 字段与数组解析](../app/src/main/java/com/example/oneplaymk5/iap2/Iap2Messages.kt)、[蓝牙会话](../app/src/main/java/com/example/oneplaymk5/iap2/Iap2SenderSession.kt)、[Wi-Fi iAP2](../app/src/main/java/com/example/oneplaymk5/iap2/WifiIap2Protocol.kt)。
 
 ## Wi-Fi 状态订阅、通话与音乐卡片
 
@@ -207,7 +207,7 @@ ROOT 样本由模拟器资料打包，包含 MGU 的 `release` 配置，现场 B
 
 通话音频有独立的 AirPlay `Telephony` 资源路径，`libNmeCarPlay.so +0xfc068` 可定位 `OnSessionDisableBluetooth`。HFP/SCO 由设备管理侧管理，`devicemanager +0x1704bb8/+0x17047f8` 可定位 HFP 配置和 SCO 超时。手机蓝牙页面显示已断开、`disableBluetooth` 已写出、Wi-Fi iAP2 READY 三项都不足以判断来电时 HFP 始终在线还是由系统恢复。用同轮 HFP Profile、SCO 实际路由及同一通电话的 AirPlay 起流和回执区分。应用图标和 VoiceOver 状态、焦点光标仍按未接入能力处理。
 
-实现见 [状态订阅](../app/src/main/java/io/github/hypercar/iap2/Iap2StatusSubscriptions.kt)、[通话控制](../app/src/main/java/io/github/hypercar/iap2/Iap2CallControl.kt)、[音乐与封面](../app/src/main/java/io/github/hypercar/iap2/Iap2NowPlaying.kt)和 [通话实车验证](VALIDATION.md)。
+实现见 [状态订阅](../app/src/main/java/com/example/oneplaymk5/iap2/Iap2StatusSubscriptions.kt)、[通话控制](../app/src/main/java/com/example/oneplaymk5/iap2/Iap2CallControl.kt)、[音乐与封面](../app/src/main/java/com/example/oneplaymk5/iap2/Iap2NowPlaying.kt)和 [通话实车验证](VALIDATION.md)。
 
 ## HUD、仪表和目的地交接
 
@@ -284,7 +284,7 @@ MGU 的建议列表构造函数（`carplay 0x4a6950`）按状态提供空列表�
 
 同车对照中，CarWith 的路口与状态报文获得传输回执，但缺少全程路线元数据，HUD 未显示。自绘使用高德 Link 的完整路线数据，实车确认 HUD 显示。CarWith 的补充数据必须与当前路线匹配，换源、取消或失联时撤回。实际显示仍待验收。
 
-实现见 [HUD 路线报文](../app/src/main/java/io/github/hypercar/iap2/RouteGuidanceSession.kt)、[目的地交接](../app/src/main/java/io/github/hypercar/iap2/Iap2DestinationSession.kt)和[仪表视频](../rust-core/src/cluster_screen.rs)。
+实现见 [HUD 路线报文](../app/src/main/java/com/example/oneplaymk5/iap2/RouteGuidanceSession.kt)、[目的地交接](../app/src/main/java/com/example/oneplaymk5/iap2/Iap2DestinationSession.kt)和[仪表视频](../rust-core/src/cluster_screen.rs)。
 
 ## 实车复核边界
 

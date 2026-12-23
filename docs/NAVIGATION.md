@@ -101,8 +101,8 @@ OPPO / 真我 Car+ 的仪表地图需要在连接前授权 Shizuku。`com.oplus.
 在调试版连接支持 HUD 订阅的测试接收端、开启 HUD 且没有真实导航时，用下列命令开始 30 秒演示。第二条命令可提前停止。
 
 ```sh
-adb shell am broadcast -n io.github.hypercar/.navigation.DebugNavigationReceiver --es step demo
-adb shell am broadcast -n io.github.hypercar/.navigation.DebugNavigationReceiver --es step off
+adb shell am broadcast -n com.example.oneplaymk5/.navigation.DebugNavigationReceiver --es step demo
+adb shell am broadcast -n com.example.oneplaymk5/.navigation.DebugNavigationReceiver --es step off
 ```
 
 演示依次经过车道、左转灯倒计时、右转、直行、重算、环岛、左转和结束。独立的 Link 状态只向 HUD 提供提示，真实导航优先，不启动地图任务或申请 type 111。发布版不包含广播接收器。无需车机时可执行 `./gradlew :app:testDebugUnitTest --tests '*DebugHudDriveTest'` 检查模拟数据到 iAP2 消息的输出。

@@ -1,0 +1,262 @@
+package com.example.oneplaymk5.ui.screens
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.oneplaymk5.R
+import com.example.oneplaymk5.carui.CarUiSettings
+import com.example.oneplaymk5.carui.MapApps
+import com.example.oneplaymk5.carui.MapProvider
+import com.example.oneplaymk5.carui.MusicApps
+import com.example.oneplaymk5.carui.MusicCardMode
+import com.example.oneplaymk5.carui.VideoAudioPreference
+import com.example.oneplaymk5.carui.rememberMusicCardCandidates
+import com.example.oneplaymk5.ui.components.AdaptiveChoiceGroup
+import com.example.oneplaymk5.ui.components.GlassPanel
+import com.example.oneplaymk5.ui.components.SectionLabel
+import com.example.oneplaymk5.ui.components.liquidSurface
+import com.example.oneplaymk5.ui.theme.StrokeGlass
+import com.example.oneplaymk5.ui.theme.SurfaceInset
+import com.example.oneplaymk5.ui.theme.TextPrimary
+import com.example.oneplaymk5.ui.theme.TextSecondary
+
+@Composable
+internal fun CarUiSection() {
+    val context = LocalContext.current
+    val maps = remember { MapApps.installed(context) }
+    val musicApps = remember { MusicApps.installed(context) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionLabel(text = stringResource(R.string.phone_default_apps))
+        GlassPanel(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(stringResource(R.string.car_default_map), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Spacer(Modifier.height(6.dp))
+            if (maps.isEmpty()) {
+                Text(stringResource(R.string.car_map_install), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            } else {
+                AdaptiveChoiceGroup(
+                    options = maps.map { it to stringResource(it.labelRes) },
+                    selected = MapApps.resolve(CarUiSettings.savedMap, maps) ?: CarUiSettings.savedMap,
+                    onSelect = { CarUiSettings.updateDefaultMap(it, fromPhone = true) },
+                    labelStyle = MaterialTheme.typography.labelMedium,
+                )
+            }
+            if (MapApps.resolve(CarUiSettings.savedMap, maps) == MapProvider.AMAP_AUTO) {
+                Text(stringResource(R.string.car_amap_auto_hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                SwitchRow(
+                    title = stringResource(R.string.phone_amap_auto_gps),
+                    subtitle = stringResource(R.string.phone_amap_auto_gps_hint),
+                    checked = CarUiSettings.autoVehicleGps,
+                    onCheckedChange = CarUiSettings::updateAutoVehicleGps,
+                )
+            }
+            if (CarUiSettings.savedMap != CarUiSettings.defaultMap) {
+                Text(stringResource(R.string.phone_car_map_pending), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(R.string.car_default_music), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Spacer(Modifier.height(6.dp))
+            if (musicApps.isEmpty()) {
+                Text(stringResource(R.string.car_no_music_apps), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            } else {
+                var choosingMusic by rememberSaveable { mutableStateOf(false) }
+                val selected = CarUiSettings.defaultMusicPackage
+                val unset = stringResource(R.string.car_unset)
+                SelectedAppRow(musicApps, selected, unset) { choosingMusic = true }
+                if (choosingMusic) {
+                    AppSelectionDialog(
+                        title = stringResource(R.string.car_default_music),
+                        apps = musicApps,
+                        defaultLabel = unset,
+                        selected = selected,
+                        onDismiss = { choosingMusic = false },
+                        onSelect = { pkg ->
+                            if (pkg != selected) CarUiSettings.updateDefaultMusicPackage(pkg)
+                            choosingMusic = false
+                        },
+                    )
+                }
+            }
+            SwitchRow(
+                title = stringResource(R.string.car_autoplay),
+                subtitle = stringResource(R.string.car_autoplay_hint),
+                checked = CarUiSettings.autoPlayOnConnect,
+                onCheckedChange = CarUiSettings::updateAutoPlayOnConnect,
+            )
+            val audio = CarUiSettings.videoAudio
+            var confirmAudio by rememberSaveable { mutableStateOf(false) }
+            SwitchRow(
+                title = stringResource(R.string.car_video_audio),
+                subtitle = stringResource(R.string.car_video_audio_hint),
+                checked = audio.enabled,
+                onCheckedChange = {
+                    if (it && audio == VideoAudioPreference.UNCONFIRMED) confirmAudio = true
+                    else CarUiSettings.updateVideoAudio(it)
+                },
+            )
+            if (confirmAudio && audio == VideoAudioPreference.UNCONFIRMED) {
+                AlertDialog(
+                    onDismissRequest = { confirmAudio = false },
+                    title = { Text(stringResource(R.string.car_video_audio_disclaimer)) },
+                    text = { Text(stringResource(R.string.car_video_audio_terms)) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            confirmAudio = false
+                            CarUiSettings.updateVideoAudio(true, agreed = true)
+                        }) { Text(stringResource(R.string.car_video_audio_agree)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmAudio = false }) { Text(stringResource(R.string.phone_cancel)) }
+                    },
+                )
+            }
+        }
+
+        SectionLabel(text = stringResource(R.string.car_music_card_mode))
+        GlassPanel(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+            MusicCardSettings(musicApps)
+        }
+    }
+}
+
+@Composable
+private fun MusicCardSettings(musicApps: List<MusicApps.Entry>) {
+    var choosingApp by rememberSaveable { mutableStateOf(false) }
+    AdaptiveChoiceGroup(
+        options = listOf(
+            MusicCardMode.INFO to stringResource(R.string.car_music_info),
+            MusicCardMode.PROJECTION to stringResource(R.string.car_music_project),
+        ),
+        selected = CarUiSettings.musicCardMode,
+        onSelect = { mode ->
+            if (mode == MusicCardMode.PROJECTION) choosingApp = true
+            else CarUiSettings.updateMusicCardMode(mode)
+        },
+        labelStyle = MaterialTheme.typography.labelMedium,
+    )
+    val projecting = CarUiSettings.musicCardMode == MusicCardMode.PROJECTION
+    if (!projecting && !choosingApp) return
+
+    val apps = rememberMusicCardCandidates(musicApps)
+    val selected = CarUiSettings.musicCardProjectionPackage
+    val follow = stringResource(R.string.car_music_follow)
+    if (projecting) {
+        Spacer(Modifier.height(10.dp))
+        SelectedAppRow(apps, selected, follow) { choosingApp = true }
+    }
+    if (choosingApp) {
+        AppSelectionDialog(
+            title = stringResource(R.string.car_music_project),
+            hint = stringResource(R.string.car_music_project_hint),
+            apps = apps,
+            defaultLabel = follow,
+            selected = selected,
+            onDismiss = { choosingApp = false },
+            onSelect = { pkg ->
+                // Resolve the target before enabling projection so the old app never starts.
+                if (pkg != selected) CarUiSettings.updateMusicCardProjectionPackage(pkg)
+                if (!projecting) CarUiSettings.updateMusicCardMode(MusicCardMode.PROJECTION)
+                choosingApp = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun SelectedAppRow(
+    apps: List<MusicApps.Entry>,
+    selected: String,
+    defaultLabel: String,
+    onClick: () -> Unit,
+) {
+    val current = apps.firstOrNull { it.packageName == selected }
+    val label = when {
+        selected.isBlank() -> defaultLabel
+        current != null -> current.label
+        else -> stringResource(R.string.phone_app_currently_unavailable)
+    }
+    Row(
+        Modifier.fillMaxWidth().liquidSurface(14.dp, SurfaceInset, StrokeGlass)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        current?.icon?.let { Image(it.asImageBitmap(), null, Modifier.size(26.dp)) }
+        Text(
+            label,
+            Modifier.weight(1f), color = TextPrimary, style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, tint = TextSecondary)
+    }
+}
+
+@Composable
+private fun AppSelectionDialog(
+    title: String,
+    apps: List<MusicApps.Entry>,
+    defaultLabel: String,
+    selected: String,
+    onDismiss: () -> Unit,
+    onSelect: (String) -> Unit,
+    hint: String? = null,
+) {
+    val options = listOf("" to defaultLabel) + apps.map { it.packageName to it.label }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp).selectableGroup()) {
+                if (hint != null) item { Text(hint, style = MaterialTheme.typography.bodySmall) }
+                items(options, key = { it.first }) { (pkg, label) ->
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .selectable(selected == pkg, role = Role.RadioButton, onClick = { onSelect(pkg) })
+                            .heightIn(min = 48.dp).padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RadioButton(selected = selected == pkg, onClick = null)
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.phone_cancel)) } },
+    )
+}

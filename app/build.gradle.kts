@@ -22,11 +22,11 @@ if (providers.gradleProperty("hypercar.buildNumber").isPresent) {
 val officialBuild = providers.gradleProperty("hypercar.officialBuild").orNull == "true"
 
 android {
-    namespace = "io.github.hypercar"
+    namespace = "com.example.oneplaymk5"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.hypercar"
+        applicationId = "com.example.oneplaymk5"
         // minSdk 31：静默连车机热点（cmd wifi connect-network）与 FGS connectedDevice
         // 豁免链路在 Android 12+ 才完整；HyperOS4（Android 17/SDK 37）向下兼容。
         minSdk = 31

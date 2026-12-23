@@ -109,4 +109,4 @@ MB_E-P-4 早期样本中，在手机 CarWith 已有视频 AU、Wi-Fi iAP2 传输
 
 配对完成后建立会话，从 /info 选择主屏及其 UUID，声明并按约束申请主屏，再执行 HID mode 0、主屏 SETUP、视频 TCP 和 RECORD。只有屏幕资源版本仍有效时才安装视频发送器。音频按本轮 /info 的已声明能力协商，当前实车验证见[验证记录](VALIDATION.md)。
 
-代码见 [HeadUnitProfile](../app/src/main/java/io/github/hypercar/headunit/HeadUnitProfile.kt) 和 [RemoteProfiles](../app/src/main/java/io/github/hypercar/headunit/RemoteProfiles.kt)。
+代码见 [HeadUnitProfile](../app/src/main/java/com/example/oneplaymk5/headunit/HeadUnitProfile.kt) 和 [RemoteProfiles](../app/src/main/java/com/example/oneplaymk5/headunit/RemoteProfiles.kt)。
