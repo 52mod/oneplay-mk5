@@ -231,7 +231,7 @@ object UpdateCenter {
         if (!tag.matches(Regex("""[vV]?\d+(\.\d+){1,4}"""))) return null
         val version = tag.trimStart('v', 'V')
         val base = "https://github.com/52mod/oneplay-mk5/releases"
-        val name = "HyperCar-$version-release.apk"
+        val name = "OnePlay-MK5-$version-release.apk"
         val url = "$base/download/$tag/$name"
         return ReleaseInfo(tag, version, "", "$base/tag/$tag", url, size, "", hash)
     }
