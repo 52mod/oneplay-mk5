@@ -1,10 +1,12 @@
 # OnePlay MK5
 
+> 基于 [fw867/HyperCar](https://github.com/fw867/hypercar) 的 GPL-3.0 衍生项目，修改日期 2026-12-25
+
 [简体中文](README.md) · **English**
 
 OnePlay MK5 brings maps, music, and apps from an Android phone to a [wireless CarPlay head unit](#first-carplay-connection), a [browser on your local network](#browser-projection), or a [Yadea instrument cluster](#yadea-instrument-cluster-projection). On CarPlay and Yadea you can use the OnePlay MK5 interface or project Xiaomi CarWith, OPPO or realme Car+, or system CarLife+. Browser projection uses the OnePlay MK5 interface.
 
-[Website](https://52mod.vip) · [Download APK](https://github.com/52mod/oneplay-mk5/releases/latest) · [Wiki guide (Chinese)](https://github.com/fw867/hypercar/wiki) · [Report an issue](https://github.com/52mod/oneplay-mk5/issues)
+[Download APK](https://github.com/52mod/oneplay-mk5/releases/latest) · [Wiki guide (Chinese)（待建 wiki）](https://github.com/fw867/hypercar/wiki) · [Report an issue](https://github.com/52mod/oneplay-mk5/issues)
 
 ![OnePlay MK5 home screen with the app dock on the left, map in the center and music controls on the right](docs/images/carui-home-redacted.png)
 

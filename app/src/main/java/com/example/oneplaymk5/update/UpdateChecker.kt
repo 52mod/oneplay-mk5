@@ -197,7 +197,7 @@ object UpdateCenter {
             requestMethod = "GET"
             setRequestProperty("Accept", "application/vnd.github+json")
             // GitHub 要求带 User-Agent，否则 403
-            setRequestProperty("User-Agent", "HyperCar/${BuildConfig.VERSION_NAME}")
+            setRequestProperty("User-Agent", "OnePlay-MK5/${BuildConfig.VERSION_NAME}")
         }
         try {
             val code = conn.responseCode

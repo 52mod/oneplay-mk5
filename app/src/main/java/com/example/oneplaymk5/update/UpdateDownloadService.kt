@@ -72,7 +72,7 @@ class UpdateDownloadService : Service() {
     }
 
     private fun base(info: ReleaseInfo) = Notification.Builder(this, CHANNEL)
-        .setContentTitle("HyperCar ${info.version}")
+        .setContentTitle("OnePlay-MK5 ${info.version}")
         .setOnlyAlertOnce(true)
         .setContentIntent(PendingIntent.getActivity(this, RESULT, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE))

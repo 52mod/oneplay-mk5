@@ -2,8 +2,6 @@ package com.example.oneplaymk5.net
 
 import java.io.ByteArrayInputStream
 import com.example.oneplaymk5.net.CtrlHttpHead.Reply
-import java.net.ServerSocket
-import java.net.Socket
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -17,16 +15,14 @@ class CtrlHttpHeadTest {
 
     @Test(timeout = 4000) fun timeoutIsDistinctFromEofForEmptyAndPartialHeaders() {
         for (text in listOf("", "GET /ctrl-int/1/connect HTTP/1.1\r\n")) {
-            ServerSocket(0).use { server ->
-                Socket("127.0.0.1", server.localPort).use { peer ->
-                    server.accept().use { socket ->
-                        peer.getOutputStream().write(text.toByteArray()); peer.getOutputStream().flush()
-                        socket.soTimeout = 100
-                        val head = CtrlHttpHead.read(socket.getInputStream())
-                        assertEquals(text, head.text); assertEquals("TIMEOUT", head.termination)
-                    }
-                }
+            val bytes = text.toByteArray()
+            var index = 0
+            val input = object : java.io.InputStream() {
+                override fun read(): Int =
+                    if (index < bytes.size) bytes[index++].toInt() and 0xff else throw java.net.SocketTimeoutException()
             }
+            val head = CtrlHttpHead.read(input)
+            assertEquals(text, head.text); assertEquals("TIMEOUT", head.termination)
         }
     }
 

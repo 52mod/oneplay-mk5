@@ -386,7 +386,7 @@ class YadeaProjectionService : Service() {
                     .put("carlife_source", source != YadeaSource.SelfDraw)
                     .put("system_carlife_source", source == YadeaSource.SystemCarLife)
                     .put("hu_bt_address", deviceId).put("hu_bt_name", "HyperCar")
-                    .put("hu_manufacturer", "HyperCar").put("hu_model", "HyperCar HU")
+                    .put("hu_manufacturer", "OnePlay-MK5").put("hu_model", "OnePlay-MK5 HU")
                     .put("carwith_cached_canvas", display.negotiated)
                     .put("carwith_cached_max_fps", display.fps)
                 val listener = object : RustCoreBridge.YadeaSourceListener {

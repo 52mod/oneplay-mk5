@@ -103,7 +103,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.width(14.dp))
             Column {
                 Text(
-                    text = "HyperCar",
+                    text = "OnePlay-MK5",
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontFamily = FontFamily.Monospace,
                     ),
@@ -142,7 +142,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionLabel(text = stringResource(R.string.phone_about))
             GlassPanel(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
-                InfoRow(label = stringResource(R.string.phone_author), value = "我爱模组网/抖音：刘师兄")
+                InfoRow(label = stringResource(R.string.phone_author), value = "52mod")
                 InfoRow(label = stringResource(R.string.phone_email), value = SUPPORT_EMAIL) {
                     try {
                         context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$SUPPORT_EMAIL")))
@@ -154,10 +154,12 @@ fun AboutScreen(modifier: Modifier = Modifier) {
                 }
                 InfoRow(
                     label = stringResource(R.string.phone_source_repository),
-                    value = "https://52mod.vip",
-                    onClick = { openUrl(context, "https://52mod.vip") },
+                    value = "https://github.com/52mod/oneplay-mk5",
+                    onClick = { openUrl(context, "https://github.com/52mod/oneplay-mk5") },
                 )
-                InfoRow(label = stringResource(R.string.phone_update_source), value = "GitHub Releases")
+                InfoRow(label = "上游项目", value = "https://github.com/fw867/hypercar")
+                InfoRow(label = "原作者", value = "fw867（致谢）")
+                InfoRow(label = stringResource(R.string.phone_update_source), value = "52mod/oneplay-mk5 Releases")
             }
         }
 

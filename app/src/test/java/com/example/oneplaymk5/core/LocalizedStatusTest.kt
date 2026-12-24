@@ -41,7 +41,7 @@ class LocalizedStatusTest {
 
     @Test fun receiverWifiFailureRetainsTheCauseEvidenceAndRecoveryInstructions() {
         val error = "车机热点入网失败：" + SpecifierJoinFailure.describe(30_123, 30_000, true, true)
-        assertEquals(error, error.localizedStatus(resources("values-b+zh+Hans")))
+        assertEquals(error.replace("HyperCar", "OnePlay-MK5"), error.localizedStatus(resources("values-b+zh+Hans")))
         val english = error.localizedStatus(resources("values"))
         assertTrue(english.contains("timed out (30123 ms, onUnavailable=true)"))
         assertTrue(english.contains("connect in Wi-Fi settings and try again"))
@@ -55,8 +55,8 @@ class LocalizedStatusTest {
     }
 
     @Test fun verifiedHotspotBindingRefusalIsDistinctFromJoinFailureInBothLanguages() {
-        val chinese = "已连接车机热点，但 Android 拒绝为 HyperCar 绑定此网络"
-        val english = "Connected to the receiver hotspot, but Android refused to bind HyperCar to this network"
+        val chinese = "已连接车机热点，但 Android 拒绝为 OnePlay-MK5 绑定此网络"
+        val english = "Connected to the receiver hotspot, but Android refused to bind OnePlay-MK5 to this network"
         val message = CarWifiFailure.BIND_REFUSED.message
         assertEquals(chinese, message.localizedStatus(resources("values-b+zh+Hans")))
         assertEquals(english, message.localizedStatus(resources("values")))
@@ -76,13 +76,13 @@ class LocalizedStatusTest {
         assertEquals("Android 报告未能为车机热点分配 IP 地址", address.localizedStatus(chinese))
         assertEquals("The receiver hotspot has no usable local IP address yet",
             CarWifiFailure.NO_USABLE_ADDRESS.message.localizedStatus(english))
-        assertEquals("Android encountered an error while binding HyperCar to the receiver network",
+        assertEquals("Android encountered an error while binding OnePlay-MK5 to the receiver network",
             CarWifiFailure.BIND_EXCEPTION.message.localizedStatus(english))
         val withoutFrameworkReason = SpecifierJoinFailure.describe(1_500, 30_000, true, true)
         assertEquals(withoutFrameworkReason, SpecifierJoinFailure.describe(1_500, 30_000, true, true, "unknown"))
         assertTrue(withoutFrameworkReason.localizedStatus(english).contains("onUnavailable=true"))
         for (failure in CarWifiFailure.entries) {
-            assertEquals(failure.message, failure.message.localizedStatus(chinese))
+            assertEquals(failure.message.replace("HyperCar", "OnePlay-MK5"), failure.message.localizedStatus(chinese))
             assertTrue(failure.message.localizedStatus(english) != failure.message)
         }
     }
@@ -104,7 +104,7 @@ class LocalizedStatusTest {
             val english = resources("values")
             assertEquals("Waiting for a new receiver invitation · ${failure.message.localizedStatus(english)}",
                 status.localizedStatus(english))
-            assertEquals(status, status.localizedStatus(resources("values-b+zh+Hans")))
+            assertEquals(status.replace("HyperCar", "OnePlay-MK5"), status.localizedStatus(resources("values-b+zh+Hans")))
             assertEquals("Wi-Fi reconnection timed out waiting for a receiver invitation · ${failure.message.localizedStatus(english)}",
                 "同车 Wi-Fi 恢复等待邀请超时：${failure.message}".localizedStatus(english))
         }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
-    <string name="app_name" translatable="false">HyperCar</string>
-    <string name="app_author" translatable="false">我爱模组网/抖音：刘师兄</string>
+    <string name="app_name" translatable="false">OnePlay-MK5</string>
+    <string name="app_author" translatable="false">52mod</string>
     <string name="app_repo" translatable="false">https://github.com/52mod/oneplay-mk5</string>
 </resources>

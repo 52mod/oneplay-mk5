@@ -484,7 +484,7 @@ private fun FirstConnectSteps(startup: StartupReadiness, pairingHint: String?, s
                 runCatching {
                     context.startActivity(android.content.Intent(
                         android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse("https://52mod.vip"),
+                        android.net.Uri.parse("https://github.com/52mod/oneplay-mk5/blob/main/docs/HEADUNIT-PROFILES.md"),
                     ))
                 }
             },

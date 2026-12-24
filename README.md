@@ -1,10 +1,12 @@
 # OnePlay MK5
 
+> 基于 [fw867/HyperCar](https://github.com/fw867/hypercar) 的 GPL-3.0 衍生项目，修改日期 2026-12-25
+
 **简体中文** · [English](README.en.md)
 
 OnePlay MK5 可以把 Android 手机上的地图、音乐和应用投到[无线 CarPlay 车机](#首次连接-carplay)、[局域网浏览器](#浏览器投屏)或[雅迪仪表](#雅迪仪表投屏)。车机和雅迪仪表可使用 OnePlay MK5 自绘界面，也可投出手机自带的小米 CarWith、OPPO / 真我 Car+ 或系统 CarLife+ 界面。浏览器使用自绘界面。
 
-[官网](https://52mod.vip) · [下载 APK](https://github.com/52mod/oneplay-mk5/releases/latest) · [Wiki 使用指南](https://github.com/fw867/hypercar/wiki) · [反馈问题](https://github.com/52mod/oneplay-mk5/issues)
+[下载 APK](https://github.com/52mod/oneplay-mk5/releases/latest) · [Wiki 使用指南（待建 wiki）](https://github.com/fw867/hypercar/wiki) · [反馈问题](https://github.com/52mod/oneplay-mk5/issues)
 
 ![OnePlay MK5 自绘车机首页，左侧为应用栏，中间为地图，右侧为音乐播放卡片](docs/images/carui-home-redacted.png)
 

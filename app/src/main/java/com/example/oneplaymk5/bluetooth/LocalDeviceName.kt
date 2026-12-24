@@ -15,7 +15,7 @@ internal object LocalDeviceName {
         val name = runCatching {
             app?.getSystemService(BluetoothManager::class.java)?.adapter?.name
         }.getOrNull()
-        return clean(name) ?: clean(Build.MODEL) ?: "HyperCar"
+        return clean(name) ?: clean(Build.MODEL) ?: "OnePlay-MK5"
     }
 
     private fun clean(value: String?): String? =
