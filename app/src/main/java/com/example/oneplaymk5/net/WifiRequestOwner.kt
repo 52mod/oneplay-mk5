@@ -9,6 +9,6 @@ internal object WifiRequestOwner {
         return capabilities.isNotEmpty() && !capabilities.substringBefore(" Forbidden:").split('&').contains("INTERNET") &&
             line.contains("SSID Match pattern=PatternMatcher{LITERAL: $ssid}") &&
             Regex("RequestorUid: $uid(?: |])").containsMatchIn(line) &&
-            Regex("RequestorPkg: io\\.github\\.hypercar(?: |])").containsMatchIn(line)
+            Regex("RequestorPkg: com\\.example\\.oneplaymk5(?: |])").containsMatchIn(line)
     }
 }
