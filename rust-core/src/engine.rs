@@ -105,6 +105,8 @@ pub struct EngineConfig {
     pub fps: u32,
     #[serde(default = "default_true")]
     pub enable_audio: bool,
+    #[serde(default = "default_true")]
+    pub selfdraw_media_audio_enabled: bool,
     #[serde(default)]
     pub independent_navigation_audio: bool,
     #[serde(default)]
@@ -769,6 +771,7 @@ pub async fn run_engine(
         receiver_previously_connected: cfg.receiver_previously_connected,
         manual_connection: cfg.manual_connection,
         enable_audio: cfg.enable_audio,
+        selfdraw_media_audio_enabled: cfg.selfdraw_media_audio_enabled,
         call_audio_enabled,
         independent_navigation_audio: cfg.independent_navigation_audio,
         audio_codec: cfg.audio_codec.clone(),
@@ -2512,6 +2515,24 @@ mod video_pump_tests {
         json["independent_navigation_audio"] = serde_json::json!(true);
         let config: EngineConfig = serde_json::from_value(json).unwrap();
         assert!(config.independent_navigation_audio);
+    }
+
+    #[test]
+    fn selfdraw_media_audio_defaults_true_when_missing_from_native_config() {
+        let config: EngineConfig = serde_json::from_value(serde_json::json!({
+            "device_id":"test","car_ip":"127.0.0.1","airplay_port":7000,
+            "width":1920,"height":720,"fps":60,"identity_path":"unused",
+        })).unwrap();
+        assert!(config.selfdraw_media_audio_enabled);
+        assert!(config.enable_audio);
+
+        let config: EngineConfig = serde_json::from_value(serde_json::json!({
+            "device_id":"test","car_ip":"127.0.0.1","airplay_port":7000,
+            "width":1920,"height":720,"fps":60,"identity_path":"unused",
+            "enable_audio": true, "selfdraw_media_audio_enabled": false,
+        })).unwrap();
+        assert!(!config.selfdraw_media_audio_enabled);
+        assert!(config.enable_audio);
     }
 
     #[test]

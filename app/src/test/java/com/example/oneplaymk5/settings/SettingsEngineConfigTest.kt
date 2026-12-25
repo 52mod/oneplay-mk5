@@ -85,4 +85,35 @@ class SettingsEngineConfigTest {
             prefs.set(SettingsStore, original)
         }
     }
+
+    @Test fun selfdrawMediaAudioDefaultsOnAndOnlyAppliesToSelfRenderedSource() {
+        val prefs = SettingsStore::class.java.getDeclaredField("prefs").apply { isAccessible = true }
+        val original = prefs.get(SettingsStore)
+        var saved: Boolean? = null
+        try {
+            prefs.set(SettingsStore, Proxy.newProxyInstance(javaClass.classLoader, arrayOf(SharedPreferences::class.java)) { _, method, args ->
+                when (method.name) {
+                    "getBoolean" -> if (args[0] == "selfdraw_media_audio_enabled") saved ?: args[1] else args[1]
+                    "getInt", "getString", "getStringSet" -> args[1]
+                    else -> error("Unexpected preference call: ${method.name}")
+                }
+            })
+            fun config(carWithSource: Boolean, system: Boolean = false) = JSONObject(SettingsStore.engineConfigJson(
+                "127.0.0.1", 7000, "11:22:33:44:55:66", "/identity",
+                headUnitProfile = HeadUnitProfiles.BMW_ID85, carWithSource = carWithSource, systemCarLifeSource = system,
+            ))
+
+            assertTrue(config(false).getBoolean("selfdraw_media_audio_enabled"))
+            saved = false
+            val off = config(false)
+            assertFalse(off.getBoolean("selfdraw_media_audio_enabled"))
+            assertTrue(off.getBoolean("enable_audio"))
+            assertTrue(config(true).getBoolean("selfdraw_media_audio_enabled"))
+            assertTrue(config(true, true).getBoolean("selfdraw_media_audio_enabled"))
+            saved = true
+            assertTrue(config(false).getBoolean("selfdraw_media_audio_enabled"))
+        } finally {
+            prefs.set(SettingsStore, original)
+        }
+    }
 }

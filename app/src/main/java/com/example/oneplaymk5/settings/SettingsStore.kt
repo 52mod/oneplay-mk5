@@ -564,6 +564,11 @@ object SettingsStore {
         get() = p().getBoolean("independent_navigation_audio", false)
         set(value) = p().edit().putBoolean("independent_navigation_audio", value).apply()
 
+    /** 自绘车机 UI 的「互联通道传输音频」开关：关闭后不采集系统媒体音频，也不发起 AirPlay 主媒体建流。 */
+    var selfdrawMediaAudioEnabled: Boolean
+        get() = p().getBoolean("selfdraw_media_audio_enabled", true)
+        set(value) = p().edit().putBoolean("selfdraw_media_audio_enabled", value).apply()
+
     /** 车机 /info 声明 keepAliveSendStatsAsBody 时置 true（屏幕 keepAlive 带统计体）。 */
     var keepAliveStats: Boolean
         get() = p().getBoolean(KEY_KEEP_ALIVE_STATS, false)
@@ -741,6 +746,8 @@ object SettingsStore {
             append("\"touch_display_h\":").append(tdH).append(",")
             append("\"fps\":").append(plan.fps).append(",")
             append("\"enable_audio\":").append(profile.airplayAudioEnabled).append(",")
+            // 自绘主媒体音频独立于全局 enable_audio：非自绘来源恒 true（退化为原行为）。
+            append("\"selfdraw_media_audio_enabled\":").append(if (carWithSource) true else selfdrawMediaAudioEnabled).append(",")
             // Encrypted 4.1 CarWith/CarLife+ sessions automatically arm the car microphone
             // bridge; plaintext 3.0/3.2 System CarLife rounds stay on the phone microphone in Rust.
             append("\"carwith_microphone\":").append(profile.airplayAudioEnabled && carWithSource).append(",")

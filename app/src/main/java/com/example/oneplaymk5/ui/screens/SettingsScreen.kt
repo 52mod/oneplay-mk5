@@ -1816,6 +1816,20 @@ private fun ProjectionControlSwitches(source: String, connected: Boolean, shizuk
                 }
             },
         )
+        val selfdrawMediaAudio = remember(SettingsRevision.value) { SettingsStore.selfdrawMediaAudioEnabled }
+        SwitchRow(
+            title = stringResource(R.string.phone_selfdraw_media_audio),
+            subtitle = stringResource(R.string.phone_selfdraw_media_audio_hint),
+            checked = selfdrawMediaAudio,
+            enabled = !connected,
+            onCheckedChange = { value ->
+                scope.launch {
+                    if (connectedNow || HyperCarRepo.hasCurrentSession || source != SettingsStore.carSource) return@launch
+                    SettingsStore.selfdrawMediaAudioEnabled = value
+                    SettingsRevision.bump()
+                }
+            },
+        )
     }
     val carPlus = source == "carwith" && provider == CarWithSourceProvider.Oppo
     val xiaomi = source == "carwith" && provider == CarWithSourceProvider.Xiaomi

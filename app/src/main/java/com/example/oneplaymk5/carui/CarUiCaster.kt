@@ -839,7 +839,7 @@ object CarUiCaster {
                     if (current() && caster === home && !MapController.mapActive) CarHomeWindow.current?.refreshFrame()
                 }
             }
-            if (!keepAudio) CarAudioCapture.start(context, independentAudioSink)
+            if (!keepAudio && SettingsStore.carSource == "car_ui" && SettingsStore.selfdrawMediaAudioEnabled) CarAudioCapture.start(context, independentAudioSink)
             scope.launch {
                 kotlinx.coroutines.delay(900)
                 MapController.refreshVideoSize(home, engineToken, current)
@@ -921,7 +921,7 @@ object CarUiCaster {
 
         videoEncoding = VideoEncodingSelection(requested, plan, c.encoderMode, configuredFps, realtimeGuaranteed)
         running = true
-        if (!keepAudio) CarAudioCapture.start(context, independentAudioSink)
+        if (!keepAudio && SettingsStore.carSource == "car_ui" && SettingsStore.selfdrawMediaAudioEnabled) CarAudioCapture.start(context, independentAudioSink)
         // 引擎刚起时 nativeSetVideoSize 可能落在 ENGINE 句柄安装之前；延迟补报一次
         scope.launch {
             kotlinx.coroutines.delay(900)

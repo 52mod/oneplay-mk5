@@ -52,6 +52,7 @@ pub struct AirplayParams {
     pub receiver_previously_connected: bool,
     pub manual_connection: bool,
     pub enable_audio: bool,
+    pub selfdraw_media_audio_enabled: bool,
     pub call_audio_enabled: bool,
     pub independent_navigation_audio: bool,
     pub audio_codec: String,
@@ -593,9 +594,9 @@ async fn negotiate_connection(
     let desktop = effective_desktop(p, &info);
     let id9_modes = p.id9_screen_bootstrap.then(|| {
         if p.is_wireless_box() {
-            return crate::modes::Modes::screen_initial(&info, p.enable_audio, "WIRELESS-BOX", true);
+            return crate::modes::Modes::screen_initial(&info, p.main_audio_enabled(), "WIRELESS-BOX", true);
         }
-        crate::modes::Modes::id9_initial(&info, p.enable_audio,
+        crate::modes::Modes::id9_initial(&info, p.main_audio_enabled(),
             channel.id9_trace.get().map(String::as_str).unwrap_or("ID9"))
     });
     let hevc_allowed=negotiated_hevc(hevc_proposed,&root);
@@ -611,7 +612,7 @@ async fn negotiate_connection(
     if nbt_mode && !crate::nbt::matches(&info) {
         return Err("ID6 profile requires NBT Evo receiver identity; select the MGU/IDC23 profile for those platforms".into());
     }
-    if nbt_mode && p.enable_audio && shared_secret.is_none() {
+    if nbt_mode && p.main_audio_enabled() && shared_secret.is_none() {
         return Err("ID6 audio path requires pair-verify; no plaintext audio fallback".into());
     }
     // SETUP may be the first point at which /info reveals the real receiver identity.
@@ -773,12 +774,12 @@ async fn negotiate_connection(
         emit_log(&format!("HYUNDAI-CCNC: RTSP#{} type=110 keepAlive opcode=2 body=0B first_delay_ms={} period_ms={} receiver_stats={:?} forced_stats={} experiment=401",
             channel.trace_id(), crate::screen::CCNC_FIRST_KEEPALIVE_MS, crate::screen::KEEPALIVE_INTERVAL_MS,
             info.get("keepAliveSendStatsAsBody").and_then(Value::as_bool), p.keep_alive_stats));
-        crate::modes::Modes::ccnc_initial(&info, p.enable_audio)
+        crate::modes::Modes::ccnc_initial(&info, p.main_audio_enabled())
     } else if let Some(initial) = id9_modes {
         initial
     } else if p.mbux_screen_bootstrap {
-        crate::modes::Modes::from_info_with_audio_policy(&info, p.enable_audio, false, true)
-    } else { crate::modes::Modes::from_info(&info, p.enable_audio, box_bootstrap) };
+        crate::modes::Modes::from_info_with_audio_policy(&info, p.main_audio_enabled(), false, true)
+    } else { crate::modes::Modes::from_info(&info, p.main_audio_enabled(), box_bootstrap) };
     initial_modes.set_receiver_profile(&p.head_unit_profile);
     let m2pro_direct_handoff = m2pro_direct_handoff_allowed(
         m2pro_handoff,
@@ -806,7 +807,7 @@ async fn negotiate_connection(
     let reply_buffered = channel.buffered_ownership.clone();
     let reply_audio = audio_owned.clone();
     let reply_audio_generation = receiver_audio_generation.clone();
-    let observe_audio_return = !desktop && p.enable_audio;
+    let observe_audio_return = !desktop && p.main_audio_enabled();
     let rtsp_id = channel.trace_id();
     let reply_modes = modes.clone();
     let main_screen_id = display_uuid.clone().unwrap_or_else(|| "6E4E3B31-0E5B-4A8F-9F1B-2C5D7E9A0C11".into());
@@ -1038,7 +1039,7 @@ async fn negotiate_connection(
     if nbt_mode {
         emit_log("NBT: screen TCP -> audio SETUP -> single RECORD; media waits for activation");
         audio = screen_session.bootstrap_before_record_with(&modes, async {
-            if !p.enable_audio { return Ok(None); }
+            if !p.main_audio_enabled() { return Ok(None); }
             for codec in media_plan().await {
                 if let Some(audio) = negotiate_audio(&channel,&factory,shared_secret.as_ref(),p,false,&info,codec).await {
                     return Ok(Some(audio));
@@ -1152,11 +1153,11 @@ async fn negotiate_connection(
     }
     emit_log(&format!("AUDIO: enabled={} preference={} owner_controller={}", p.enable_audio, p.audio_codec, modes.lock().audio_owned()));
     let mut audio_retries = Vec::new();
-    if p.enable_audio && ccnc {
+    if p.main_audio_enabled() && ccnc {
         emit_log(&format!("HYUNDAI-CCNC: RTSP#{rtsp_id} waiting for audible MEDIA before claim and SETUP candidates={:?}",
             p.ccnc_media_candidates(&auxiliary_info)));
         let _ = auxiliary_input.buffered_owner.set(channel.buffered_ownership.subscribe());
-    } else if p.enable_audio && !nbt_mode {
+    } else if p.main_audio_enabled() && !nbt_mode {
         let candidates = if let Some(candidates) = idc23_initial_aac {
             channel.log_idc23(format!("ID9-150: RTSP#{} mono_ms={} initial_media type103_skipped=true candidates={candidates:?}",
                 channel.trace_id(), crate::timing::monotonic_nanos() / 1_000_000));
@@ -6429,6 +6430,11 @@ fn main_screen_keep_alive_stats(ccnc: bool, forced: bool, info: &Value) -> bool 
 }
 
 impl AirplayParams {
+    /// 主媒体音频门控：全局 enable_audio 与自绘「互联通道传输音频」开关的合成值。
+    pub(crate) fn main_audio_enabled(&self) -> bool {
+        self.enable_audio && self.selfdraw_media_audio_enabled
+    }
+
     // Only /info on this connection can identify an automatic reconnect.
     // Never infer a click from the Bluetooth direction, a cached name or a paired MAC.
     pub(crate) fn shared_screen_claim(&self, modes: &crate::modes::Modes, fresh: bool,
@@ -6496,7 +6502,7 @@ impl AirplayParams {
     }
 
     fn allows_buffered_media(&self) -> bool {
-        self.enable_audio && self.audio_codec != "pcm" && !self.is_wireless_box()
+        self.main_audio_enabled() && self.audio_codec != "pcm" && !self.is_wireless_box()
     }
 
     /// The pre-SETUP /info may omit type 103 even if it lists other formats.
@@ -6513,7 +6519,7 @@ fn buffered_profile_params_for_test() -> AirplayParams {
         car_ip:"127.0.0.1".into(), airplay_port:7000, device_id:String::new(), device_name:String::new(),
         wifi_mac_address:None, identity_path:String::new(), receiver_id:None, receiver_model:None, receiver_previously_connected:true,
         manual_connection:false,
-        enable_audio:true, call_audio_enabled:false, independent_navigation_audio:true, audio_codec:"auto".into(), video_codec:"h264".into(), bmw_capabilities:true,
+        enable_audio:true, selfdraw_media_audio_enabled:true, call_audio_enabled:false, independent_navigation_audio:true, audio_codec:"auto".into(), video_codec:"h264".into(), bmw_capabilities:true,
         microphone_probe:None, keep_alive_stats:false, request_receiver_stats:false, bmw_box_bootstrap:true, skip_bluetooth_handoff:false, cadillac_bluetooth_handoff:false, m2pro_bluetooth_handoff:false, m2pro_can_learn:false,denso_outback_hint:false, head_unit_profile:"bmw_id9".into(),
         mbux_screen_bootstrap:false, id9_screen_bootstrap:true, nbt_audio_first:false, mbux_media_compat:false,
         desktop_receiver:false, width:1920, height:720, touch_display:None, touch_rect:None,
@@ -6535,6 +6541,38 @@ fn external_video_sources_respect_receiver_viewports() {
     assert!(matches!(params.projection_area(false), Some(ProjectionArea::Safe)));
 }
 
+#[test]
+fn main_audio_enabled_combines_enable_audio_and_selfdraw_switch() {
+    let mut params = buffered_profile_params_for_test();
+    assert!(params.main_audio_enabled());
+    params.selfdraw_media_audio_enabled = false;
+    assert!(!params.main_audio_enabled());
+    assert!(params.enable_audio);
+    params.enable_audio = false;
+    assert!(!params.main_audio_enabled());
+    params.selfdraw_media_audio_enabled = true;
+    assert!(!params.main_audio_enabled());
+}
+
+#[test]
+fn selfdraw_audio_off_hides_buffered_media_offer() {
+    let mut params = buffered_profile_params_for_test();
+    assert!(params.allows_buffered_media());
+    assert!(params.proposes_buffered_media(true, &Value::dict(vec![])));
+    params.selfdraw_media_audio_enabled = false;
+    assert!(!params.allows_buffered_media());
+    assert!(!params.proposes_buffered_media(true, &Value::dict(vec![])));
+}
+
+#[test]
+fn selfdraw_audio_off_skips_idc23_initial_media_candidate() {
+    let mut params = buffered_profile_params_for_test();
+    let info = Value::dict(vec![("model", Value::str("IDC23-G68-BMW-25-07"))]);
+    assert!(idc23_25_07_initial_media(&params, &info, true).is_some());
+    params.selfdraw_media_audio_enabled = false;
+    assert!(idc23_25_07_initial_media(&params, &info, true).is_none());
+}
+
 fn uses_classic_buffered_packets(value: &Value) -> bool {
     value.get("packetFormatAPAP").is_none_or(|v| v.as_bool() == Some(false))
 }
@@ -6542,7 +6580,7 @@ fn uses_classic_buffered_packets(value: &Value) -> bool {
 /// #150 compares the first media SETUP after the existing ID9 bootstrap. The initial
 /// session feature offer stays identical, so this comparison changes only media SETUP.
 fn idc23_25_07_initial_media(p: &AirplayParams, info: &Value, fresh: bool) -> Option<Vec<AudioCodec>> {
-    (fresh && p.enable_audio && p.audio_codec != "pcm" && p.id9_screen_bootstrap && p.head_unit_profile == "bmw_id9"
+    (fresh && p.main_audio_enabled() && p.audio_codec != "pcm" && p.id9_screen_bootstrap && p.head_unit_profile == "bmw_id9"
         && info.get("model").and_then(Value::as_str).is_some_and(|model| model.eq_ignore_ascii_case("IDC23-G68-BMW-25-07")))
         .then(|| [AudioCodec::Aac, AudioCodec::Aac441].into_iter().filter(|&codec| declares_media(info, codec)).collect())
 }

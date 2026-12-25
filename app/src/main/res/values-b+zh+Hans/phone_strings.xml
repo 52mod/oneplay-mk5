@@ -381,6 +381,8 @@
     <string name="phone_audio_format_hint">"自动保留已验证的 PCM；ID9 按能力选择。AAC 优先需车机声明支持，下次连接生效。"</string>
     <string name="phone_separate_navigation_audio_channel">"导航独立声道"</string>
     <string name="phone_navigation_audio_hint">"默认关闭，导航与音乐混音，播报时压低音乐。如开启后出现音乐无声，请关闭此开关。下次连接生效。"</string>
+    <string name="phone_selfdraw_media_audio">"互联通道传输音频"</string>
+    <string name="phone_selfdraw_media_audio_hint">"仅对自绘UI生效，关闭后不采集系统媒体音频、不通过互联通道发起主媒体建流，改由手机蓝牙A2DP输出，下次连接生效。"</string>
     <string name="phone_just_now">"刚刚"</string>
     <string name="phone_minutes_ago">"%1$s 分钟前"</string>
     <string name="phone_hours_ago">"%1$s 小时前"</string>
