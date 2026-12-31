@@ -5,7 +5,7 @@ import com.example.oneplaymk5.shizuku.shellQuote
 
 /** Shell launch helpers used by the production car UI. */
 object SpikeDisplay {
-    internal const val HOME_RECOVERY = "hypercar_home_recovery"
+    internal const val HOME_RECOVERY = "oneplay_mk5_home_recovery"
     internal data class LaunchResult(val ok: Boolean, val detail: String)
 
     suspend fun amStartComponentOnDisplay(

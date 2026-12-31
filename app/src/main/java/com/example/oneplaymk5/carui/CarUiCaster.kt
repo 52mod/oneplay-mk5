@@ -48,7 +48,7 @@ import java.util.concurrent.atomic.AtomicReference
  */
 object CarUiCaster {
 
-    private const val TAG = "HyperCar-CarUI"
+    private const val TAG = "OnePlay-MK5-CarUI"
     private var width = 1920
     private var height = 720
     @Volatile var plan = com.example.oneplaymk5.settings.VideoEncodingPlan.fit(2560, 744)
@@ -890,7 +890,7 @@ object CarUiCaster {
         MapPreview.init(context)
         MapPreview.prepareProjection(ticket, trace)
         // Probe the shell display capabilities before any display can feed this encoder.
-        val created = SpikeShell.createDisplay(null, width, height, DPI, 0, "hypercar-d1")
+        val created = SpikeShell.createDisplay(null, width, height, DPI, 0, "oneplay-mk5-d1")
         shellHomeDisplayId = homeId(created)
         displayService = boundService
         val launch = startHomeDisplay(context, c, surface, created, ticket, current)
@@ -912,7 +912,7 @@ object CarUiCaster {
         // 这是防冻结的关键，不能再删。
         runCatching {
             cpuLock = (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)
-                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hypercar:carui-cpu")
+                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "OnePlay-MK5:carui-cpu")
                 ?.apply {
                     setReferenceCounted(false)
                     acquire(2 * 60 * 60 * 1000L)
@@ -975,7 +975,7 @@ object CarUiCaster {
         if (shellId <= 0 || !SpikeShell.updateDisplaySurface(shellId, surface, 0, 0, 0).startsWith("OK")) {
             if (shellId > 0 && !SpikeShell.releaseDisplay(shellId).startsWith("OK")) return null
             if (!current()) return null
-            val replacement = SpikeShell.createDisplay(surface, width, height, DPI, 0, "hypercar-d1")
+            val replacement = SpikeShell.createDisplay(surface, width, height, DPI, 0, "oneplay-mk5-d1")
             shellId = homeId(replacement)
             shellHomeDisplayId = shellId
             if (shellId <= 0) HyperCarRepo.log("CARUI: shell 首页副屏恢复失败 $replacement")

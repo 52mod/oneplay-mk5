@@ -257,6 +257,12 @@
     <string name="phone_no_matching_apps">"没有符合条件的应用"</string>
     <string name="phone_app_currently_unavailable">"应用暂不可用"</string>
     <string name="phone_done">"完成"</string>
+    <string name="phone_short_video_apps">"短视频自适应名单"</string>
+    <string name="phone_short_video_apps_hint">"勾选的 App 会按短视频类处理：忽略竖屏要求、展开为 1731×720 全屏大窗。列表默认勾选内置的 5 个；可自行取消或在下面添加其他 App，重新打开该 App 后生效。"</string>
+    <string name="phone_short_video_builtin_title">"内置短视频 App（默认勾选）"</string>
+    <string name="phone_short_video_user_title">"其他 App"</string>
+    <string name="phone_short_video_reset">"恢复默认勾选"</string>
+    <string name="phone_short_video_selected_count">"已启用 %1$d 个"</string>
     <string name="phone_my_head_unit">"我的车机"</string>
     <string name="phone_electric_vehicles">"电动车"</string>
     <string name="phone_choose_a_head_unit_profile">"选择车机档案"</string>

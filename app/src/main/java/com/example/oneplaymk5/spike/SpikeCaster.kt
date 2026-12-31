@@ -280,7 +280,7 @@ class SpikeCaster(
                     Surface.CHANGE_FRAME_RATE_ALWAYS,
                 )
             }
-            val ht = HandlerThread("hypercar-spike-enc")
+            val ht = HandlerThread("oneplay-mk5-spike-enc")
             thread = ht
             ht.start()
             val handler = Handler(ht.looper)

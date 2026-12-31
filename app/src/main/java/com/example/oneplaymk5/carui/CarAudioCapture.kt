@@ -149,7 +149,7 @@ object CarAudioCapture {
         }
         navigationCapturePath = if (split) 2 else 1
         inputs.forEachIndexed { lane, descriptor ->
-            Thread({ read(current, lane, descriptor) }, if (lane == 1) "hypercar-navigation-pcm" else "hypercar-media-pcm")
+            Thread({ read(current, lane, descriptor) }, if (lane == 1) "oneplay-mk5-navigation-pcm" else "oneplay-mk5-media-pcm")
                 .apply { isDaemon = true; start() }
         }
         startCallMonitorLocked(current)

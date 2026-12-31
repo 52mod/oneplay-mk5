@@ -178,7 +178,7 @@ internal object AmapLinkProbe {
                     if (accepted && authToken.isNotEmpty()) for (cmd in listOf(7, 5)) {
                         if (!alive()) break
                         val request = JSONObject().put("cmd", cmd).put("requestId", (System.nanoTime() % 900000 + 100000).toInt())
-                            .put("token", authToken).put("sessionId", "hypercar-$token")
+                            .put("token", authToken).put("sessionId", "oneplay-mk5-$token")
                         runCatching { call(service, 2) { it.writeString(request.toString()) }.let { response -> try {
                             val result = JSONObject(response.readString().orEmpty())
                             log("guidance query cmd=$cmd status=${result.optString("status")} error=${result.optInt("errorCode", 0)}; token not logged")

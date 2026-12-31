@@ -245,15 +245,26 @@ fun SettingsScreen(
                     }
                     SettingsPage.CarUi -> {
                         var showProjectionApps by rememberSaveable { mutableStateOf(false) }
+                        var showShortVideoApps by rememberSaveable { mutableStateOf(false) }
                         CarUiSection()
                         GlassPanel(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
                             SettingsMenuItem(
                                 stringResource(R.string.phone_projection_apps),
                                 stringResource(R.string.phone_selected_apps_count, CarUiSettings.projectionPackages.size),
                             ) { showProjectionApps = true }
+                            SettingsMenuItem(
+                                stringResource(R.string.phone_short_video_apps),
+                                stringResource(
+                                    R.string.phone_short_video_selected_count,
+                                    CarUiSettings.shortVideoPackages.size,
+                                ),
+                            ) { showShortVideoApps = true }
                         }
                         if (showProjectionApps) {
                             ProjectionAppsDialog { showProjectionApps = false }
+                        }
+                        if (showShortVideoApps) {
+                            ShortVideoWhitelistDialog { showShortVideoApps = false }
                         }
                         VoiceAssistantSettingsSection()
                     }

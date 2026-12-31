@@ -319,12 +319,12 @@ class HyperCarService : Service() {
     private fun acquireLocks() {
         if (wakeLock?.isHeld == true && wifiLock?.isHeld == true) return
         val power = getSystemService(Context.POWER_SERVICE) as PowerManager
-        wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HyperCar:session").apply {
+        wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "OnePlay-MK5:session").apply {
             setReferenceCounted(false)
             acquire()
         }
         val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "HyperCar:wifi").apply {
+        wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "OnePlay-MK5:wifi").apply {
             setReferenceCounted(false)
             acquire()
         }
@@ -426,7 +426,7 @@ class HyperCarService : Service() {
     }
 
     companion object {
-        private const val TAG = "HyperCarService"
+        private const val TAG = "OnePlay-MK5Service"
         private const val NOTIFICATION_ID = 1
 
         /** 上车：车机 ACL 连上时（经 AutoStart.handler）拉起本服务。 */

@@ -34,7 +34,8 @@ internal fun musicCardTarget(
 internal fun rememberMusicCardCandidates(players: List<MusicApps.Entry>? = null): List<MusicApps.Entry> {
     val context = LocalContext.current
     val selected = CarUiSettings.projectionPackages
-    return remember(context, selected, players) {
+    val shortVideoPackages = CarUiSettings.shortVideoPackages
+    return remember(context, selected, players, shortVideoPackages) {
         ((players ?: MusicApps.installed(context)) + ShortVideoApps.installed(context) +
             ProjectionApps.installed(context, selected))
             .filterNot { app -> MapProvider.entries.any { it.packageName == app.packageName } }

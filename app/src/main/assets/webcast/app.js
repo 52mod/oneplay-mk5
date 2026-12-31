@@ -1,4 +1,4 @@
-/* HyperCar 浏览器投屏 —— 浏览器端逻辑
+/* OnePlay-MK5 浏览器投屏 —— 浏览器端逻辑
  *
  * 职责：
  *   1. 通过 WebSocket 接收车机端推送的 fMP4（INIT / MEDIA 二进制帧）；
@@ -152,7 +152,7 @@
   // 低延迟优先：UI 上的静音 / 调试 / 全屏开关
   var audioMuted = false;
   var audioResume = 0;
-  try { audioMuted = sessionStorage.getItem('hypercar_muted') === '1'; } catch (e) {}
+  try { audioMuted = sessionStorage.getItem('oneplay_mk5_muted') === '1'; } catch (e) {}
   var debugHud = false;
 
   var audioCtx = null;
@@ -314,7 +314,7 @@
 
   function toggleMute() {
     audioMuted = !audioMuted;
-    try { sessionStorage.setItem('hypercar_muted', audioMuted ? '1' : '0'); } catch (e) {}
+    try { sessionStorage.setItem('oneplay_mk5_muted', audioMuted ? '1' : '0'); } catch (e) {}
     updateMuteButton();
     if (audioMuted) {
       resetAudioStream();
@@ -1569,13 +1569,13 @@
 
   // Only the per-run WebSocket credential lives in this tab. Never put the PIN in a URL.
   function currentToken() {
-    try { return sessionStorage.getItem('hypercar_session') || ''; } catch (e) { return ''; }
+    try { return sessionStorage.getItem('oneplay_mk5_session') || ''; } catch (e) { return ''; }
   }
 
   function clearToken() {
     try {
-      sessionStorage.removeItem('hypercar_session');
-      sessionStorage.removeItem('hypercar_muted');
+      sessionStorage.removeItem('oneplay_mk5_session');
+      sessionStorage.removeItem('oneplay_mk5_muted');
     } catch (e) {}
   }
 
@@ -1663,8 +1663,8 @@
       fetch('/auth', { headers: { 'X-Cast-Pin': v }, cache: 'no-store' }).then(function (r) {
         if (r.ok) {
           return r.text().then(function (token) {
-            sessionStorage.removeItem('hypercar_muted');
-            sessionStorage.setItem('hypercar_session', token);
+            sessionStorage.removeItem('oneplay_mk5_muted');
+            sessionStorage.setItem('oneplay_mk5_session', token);
             input.value = '';
             location.reload();
           });

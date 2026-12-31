@@ -44,5 +44,5 @@ object DeviceInfo {
         }.getOrDefault("未知（无法读取 PackageInfo）")
 
     /** 一行完整自述（启动日志用）：`HyperCar 0.1.0.32（versionCode 10032）｜Xiaomi …`。 */
-    fun fullSummary(context: Context): String = "HyperCar ${appVersion(context)}｜${systemSummary()}"
+    fun fullSummary(context: Context): String = "OnePlay-MK5 ${appVersion(context)}｜${systemSummary()}"
 }

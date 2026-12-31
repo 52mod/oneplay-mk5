@@ -154,7 +154,7 @@ internal class CallOutputRestoration(
 /** A Binder read may outlive its offer. Allow the next offer to verify independently. */
 internal class CallOutputReadbacks(
     private val executor: Executor = Executors.newFixedThreadPool(MAX_READERS) { task ->
-        Thread(task, "hypercar-call-restore-read").apply { isDaemon = true }
+        Thread(task, "oneplay-mk5-call-restore-read").apply { isDaemon = true }
     },
 ) {
     private val readers = mutableSetOf<CallOutputRestoration>()
@@ -691,14 +691,14 @@ internal class ShellCallAudio(
     private val restoreWorkInFlight = AtomicBoolean(false)
     private val outputExecutor by lazy {
         Executors.newSingleThreadScheduledExecutor { task ->
-            Thread(task, "hypercar-call-output").apply { isDaemon = true }
+            Thread(task, "oneplay-mk5-call-output").apply { isDaemon = true }
         }
     }
     private val muteExecutor by lazy {
-        Executors.newSingleThreadExecutor { task -> Thread(task, "hypercar-call-mute").apply { isDaemon = true } }
+        Executors.newSingleThreadExecutor { task -> Thread(task, "oneplay-mk5-call-mute").apply { isDaemon = true } }
     }
     private val restoreExecutor by lazy {
-        Executors.newSingleThreadExecutor { task -> Thread(task, "hypercar-call-restore").apply { isDaemon = true } }
+        Executors.newSingleThreadExecutor { task -> Thread(task, "oneplay-mk5-call-restore").apply { isDaemon = true } }
     }
     private val journalRegistrationLock = Any()
     @Volatile private var journal: CallOutputJournal? = null
@@ -943,7 +943,7 @@ internal class ShellCallAudio(
             } finally {
                 inputRouteDiagnosticInFlight.set(false)
             }
-        }, "hypercar-call-route-diagnostics").apply { isDaemon = true; start() }
+        }, "oneplay-mk5-call-route-diagnostics").apply { isDaemon = true; start() }
     }
 
     @Synchronized
@@ -1076,7 +1076,7 @@ internal class ShellCallAudio(
                     }
                 } catch (error: Exception) { reason = failureStatus("call_state", error) }
                 finally { close(active, reason) }
-            }, "hypercar-call-state")
+            }, "oneplay-mk5-call-state")
             val transport = Thread({
                 var reason = "uplink_closed"
                 try {
@@ -1090,9 +1090,9 @@ internal class ShellCallAudio(
                 }
                 catch (error: Exception) { reason = failureStatus("transfer", error) }
                 finally { close(active, reason) }
-            }, "hypercar-call-uplink")
+            }, "oneplay-mk5-call-uplink")
             listOf(watchdog, transport).forEach { it.isDaemon = true; it.start() }
-            Log.i("HyperCar", "CALL-AUDIO: shell endpoints ready rate=$rate")
+            Log.i("OnePlay-MK5", "CALL-AUDIO: shell endpoints ready rate=$rate")
             pair[1]
         } catch (error: Exception) {
             close(token, offer)
@@ -1113,7 +1113,7 @@ internal class ShellCallAudio(
                     routeManager?.let { traceInputRoutes(it, token, offer) }
                 }
             }
-            Log.i("HyperCar", "CALL-AUDIO: $status")
+            Log.i("OnePlay-MK5", "CALL-AUDIO: $status")
             null
         }
     }
@@ -1192,10 +1192,10 @@ internal class ShellCallAudio(
         if (routedType != AudioDeviceInfo.TYPE_TELEPHONY) {
             active.endReason.compareAndSet(null, "uplink_route_rejected_type_$routedType")
             traceInputRoutes(manager, active.token, active.offer)
-            Log.w("HyperCar", "CALL-AUDIO: shell uplink route rejected actualType=$routedType rate=$rate")
+            Log.w("OnePlay-MK5", "CALL-AUDIO: shell uplink route rejected actualType=$routedType rate=$rate")
             error("telephony uplink route unavailable")
         }
-        Log.i("HyperCar", "CALL-AUDIO: shell uplink routed to telephony rate=$rate")
+        Log.i("OnePlay-MK5", "CALL-AUDIO: shell uplink routed to telephony rate=$rate")
         Thread({
             var reason = "downlink_call_no_longer_eligible"
             try {
@@ -1233,7 +1233,7 @@ internal class ShellCallAudio(
             } catch (error: Exception) {
                 reason = failureStatus("downlink", error)
             } finally { close(active, reason) }
-        }, "hypercar-call-downlink").apply { isDaemon = true; start() }
+        }, "oneplay-mk5-call-downlink").apply { isDaemon = true; start() }
         val buffer = ByteArray(0x7ffe)
         val readable = arrayOf(StructPollfd().apply { this.fd = fd; events = OsConstants.POLLIN.toShort() })
         while (ownsEndpoint()) {
@@ -1338,7 +1338,7 @@ internal class ShellCallAudio(
             if (closedOffers.size == 8) closedOffers.removeFirst()
             closedOffers.addLast(ClosedOffer(active.token, active.offer, outcome))
         }
-        Log.i("HyperCar", "CALL-AUDIO: shell endpoints stopping token=${active.token} offer=${active.offer} $outcome")
+        Log.i("OnePlay-MK5", "CALL-AUDIO: shell endpoints stopping token=${active.token} offer=${active.offer} $outcome")
         session = null
         runCatching { active.socket.close() }
         runCatching { active.record.stop() }

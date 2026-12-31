@@ -15,7 +15,7 @@ internal object ShellDisplayWindow {
         if (width <= 0 || height <= 0 || requestedDpi <= 0) return null
         // A retained AMap task restarts on a density change. Even if the app lost
         // its snapshot, the display owner still knows the density used at creation.
-        val dpi = if (name == "hypercar-map-amap") previous?.third?.takeIf { it > 0 } ?: requestedDpi
+        val dpi = if (name == "oneplay-mk5-map-amap") previous?.third?.takeIf { it > 0 } ?: requestedDpi
             else requestedDpi
         return Triple(width, height, dpi).takeUnless { it == previous }
     }

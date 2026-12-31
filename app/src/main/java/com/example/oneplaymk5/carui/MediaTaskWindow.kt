@@ -460,9 +460,24 @@ internal object MediaTaskWindow {
         if (!ShizukuTools.exec("wm set-display-windowing-mode -d $displayId 5", 2_000).ok) return false
         val task = findTask(displayId, packageName) ?: return false
         if (!ShizukuTools.exec("am task resize ${task.id} 0 0 $width $height", 2_000).ok) return false
-        val mode = ShizukuTools.exec("wm get-display-windowing-mode -d $displayId", 2_000)
-        return mode.ok && mode.out.contains("windowing mode=freeform") &&
-            findTask(displayId, packageName)?.bounds == "[0,0][$width,$height]"
+        // `wm get-display-windowing-mode` still says "fullscreen" after a successful set5 on some
+        // OEMs (seen on OnePlus). Judge by the real task row in `am stack list`: bounds reached
+        // [0,0][w,h] and the windowing mode is freeform or fullscreen.
+        val after = findTask(displayId, packageName)
+        return expandedTaskOk(after, width, height)
+    }
+
+    /** True when the task's real bounds are the full target rect in either valid expanded mode. */
+    internal fun expandedTaskOk(task: Task?, width: Int, height: Int): Boolean =
+        task != null && task.bounds == "[0,0][$width,$height]" &&
+            (task.mode == "freeform" || task.mode == "fullscreen")
+
+    /** `am stack list` block (RootTask ... next RootTask) carries displayId + mWindowingMode=name. */
+    internal fun stackHasTaskMode(stacks: String?, displayId: Int, name: String): Boolean {
+        if (stacks == null) return false
+        return stacks.split("RootTask").drop(1).any { block ->
+            block.contains(Regex("\\bdisplayId=$displayId\\b")) && block.contains("mWindowingMode=$name")
+        }
     }
 
     suspend fun prepareExpandedShortVideo(
@@ -520,8 +535,15 @@ internal object MediaTaskWindow {
         if (displayId <= 0) return false
         repeat(2) {
             runCatching { exec("wm set-display-windowing-mode -d $displayId $mode") }
+            // WindowManager applies the mode asynchronously; give it a moment to settle before
+            // reading the real task state (same device previously saw fullscreen on an immediate read).
+            delay(200)
             val result = runCatching { exec("wm get-display-windowing-mode -d $displayId") }.getOrNull()
             if (result?.ok == true && result.out.contains("windowing mode=$name")) return true
+            // Do NOT trust `wm get-display-windowing-mode` alone: it may keep saying "fullscreen"
+            // after a successful set5. Read the actual task row from `am stack list` (display block).
+            val stack = runCatching { exec("am stack list") }.getOrNull()
+            if (stack?.ok == true && stackHasTaskMode(stack.out, displayId, name)) return true
         }
         return false
     }

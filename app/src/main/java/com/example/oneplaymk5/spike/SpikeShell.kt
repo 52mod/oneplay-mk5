@@ -42,7 +42,7 @@ import java.io.File
  * Shizuku 绑定事务在后台执行，宿主确认后在主线程发布可用的 shell 服务。
  */
 object SpikeShell {
-    internal const val MEDIA_CARD_DISPLAY_NAME = "hypercar-media-card"
+    internal const val MEDIA_CARD_DISPLAY_NAME = "oneplay-mk5-media-card"
     internal const val OWN_DISPLAY_GROUP_FLAG = 1 shl 11
     internal const val ALWAYS_UNLOCKED_DISPLAY_FLAG = 1 shl 12
     private val acceptedDisplayFlags = Regex("^OK id=\\d+ flags=0x([0-9a-fA-F]+)\\b")
@@ -275,7 +275,7 @@ object SpikeShell {
     private inline fun readMapPixels(plan: InstrumentMapCapture,
         capture: (android.os.SharedMemory) -> IntArray?): android.graphics.Bitmap? {
         return runCatching {
-            android.os.SharedMemory.create("hypercar-instrument-map", plan.byteCount).use { memory ->
+            android.os.SharedMemory.create("oneplay-mk5-instrument-map", plan.byteCount).use { memory ->
                 val size = capture(memory) ?: return null
                 if (size.size != 2 || !plan.accepts(size[0], size[1])) return null
                 val buffer = memory.mapReadOnly()
@@ -575,7 +575,7 @@ object SpikeShell {
         height: Int,
         dpi: Int,
         flags: Int = 0,
-        name: String = "hypercar-d2",
+        name: String = "oneplay-mk5-d2",
     ): String = runCatching {
         service?.createDisplay(displayOwner, surface, width, height, dpi, flags, name) ?: "ERR 未连接"
     }.getOrElse { "ERR ${it.javaClass.simpleName}: ${it.message}" }

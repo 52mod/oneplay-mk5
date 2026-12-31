@@ -72,6 +72,6 @@ class HyperCarApp : Application() {
     }
 
     companion object {
-        const val CHANNEL_LINK = "hypercar_link"
+        const val CHANNEL_LINK = "oneplay_mk5_link"
     }
 }

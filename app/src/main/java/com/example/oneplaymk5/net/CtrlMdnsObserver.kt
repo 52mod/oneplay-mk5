@@ -56,7 +56,7 @@ internal class CtrlMdnsObserver(
             return
         }
         try {
-            lock = context.getSystemService(WifiManager::class.java)?.createMulticastLock("hypercar-ctrl-diag")
+            lock = context.getSystemService(WifiManager::class.java)?.createMulticastLock("oneplay-mk5-ctrl-diag")
                 ?.apply { setReferenceCounted(false); acquire() }
         } catch (e: Exception) {
             log("MDNS-OBS: $prefix multicast-lock=${e.javaClass.simpleName}")

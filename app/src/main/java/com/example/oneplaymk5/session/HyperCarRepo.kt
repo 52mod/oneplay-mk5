@@ -888,10 +888,10 @@ object HyperCarRepo {
             installCrashHandler()
             scope.launch {
                 // Restore history before publishing any new entries, off the startup thread.
-                runCatching { diskLogs.recoverCrash() }.onFailure { AsyncLogcat.e("HyperCar", "Crash recovery failed", it) }
-                runCatching { restoreDiskLogTail() }.onFailure { AsyncLogcat.w("HyperCar", "Log restore failed", it) }
-                runCatching { diskLogs.append(listOf("===== HyperCar 启动 =====")) }
-                    .onFailure { AsyncLogcat.w("HyperCar", "Log open failed", it) }
+                runCatching { diskLogs.recoverCrash() }.onFailure { AsyncLogcat.e("OnePlay-MK5", "Crash recovery failed", it) }
+                runCatching { restoreDiskLogTail() }.onFailure { AsyncLogcat.w("OnePlay-MK5", "Log restore failed", it) }
+                runCatching { diskLogs.append(listOf("===== OnePlay-MK5 启动 =====")) }
+                    .onFailure { AsyncLogcat.w("OnePlay-MK5", "Log open failed", it) }
                 logs.run()
             }
             scope.launch {
@@ -932,7 +932,7 @@ object HyperCarRepo {
             scope.launch {
                 for (signal in mediaSummaryWrites) {
                     runCatching { summaries.saveCurrent(connectionDiagnostics) }
-                        .onFailure { AsyncLogcat.w("HyperCar", "Media summary write failed", it) }
+                        .onFailure { AsyncLogcat.w("OnePlay-MK5", "Media summary write failed", it) }
                 }
             }
             // 环境自述：设备/系统/SDK/App 版本一次写进日志（导出时也会再写一份到文件头）。
@@ -6365,7 +6365,7 @@ object HyperCarRepo {
             val gate = CarHotspotReconnect.LiveJoinGate(replacingCredentials,
                 allowStation = hotspot != null && (!lincoln || hotspot.bssid != null), singleSubmission = replacingExpired)
             push(link = LinkState.Negotiating("连接车机局域网，首次请确认系统提示"))
-            log("WIFI: 加入热点 $ssid，方式=HyperCar 专用局域网（最多60s）；其它 App 保留系统互联网")
+            log("WIFI: 加入热点 $ssid，方式=OnePlay-MK5 专用局域网（最多60s）；其它 App 保留系统互联网")
             if (preferSuccessfulAp && !replacingExpired) joinDeadline = SystemClock.uptimeMillis() + WifiJoiner.SPECIFIER_WAIT_MS
             when (val result = joiner.joinCarHotspotSilently(ssid, psk,
                 deadlineMillis = joinDeadline,
@@ -9444,7 +9444,7 @@ object HyperCarRepo {
     /** Called from UI, Bluetooth, binder and native threads. Only enqueue here. */
     fun log(line: String) {
         when {
-            appCtx == null -> AsyncLogcat.i("HyperCar", line)
+            appCtx == null -> AsyncLogcat.i("OnePlay-MK5", line)
             MediaDiagnosticLog.queuesAuthenticationLine(line) -> authenticationLog.offer(line)
             MediaDiagnosticLog.queuesInputLine(line) -> mediaLog.offer(line)
             else -> logs.enqueue(line)
@@ -9495,7 +9495,7 @@ object HyperCarRepo {
         if (!ShizukuTools.isReady || !logRecording || epoch != logs.epoch) return
         val dump = runCatching {
             ShizukuTools.exec(
-                "logcat -d -s HyperCar-Core:V -t 600; " +
+                "logcat -d -s HyperCar-Core:V -s OnePlay-MK5:V -t 600; " +
                     "logcat -b crash -d -t 150; " +
                     "logcat -d -t 5000 -s DEBUG:V libc:V",
                 8_000,
@@ -9600,7 +9600,7 @@ object HyperCarRepo {
         previousMedia: List<String> = emptyList(),
         certificates: List<MfiCertificateExports.Sample> = emptyList(),
     ): String = buildString {
-        appendLine("# HyperCar 调试日志  导出于 $stamp")
+        appendLine("# OnePlay-MK5 调试日志  导出于 $stamp")
         appendLine("# 应用 $appVersion")
         appendLine("# 设备 $systemSummary")
         appendLine("# 说明：以下时间戳为本机时间；保留的落盘日志（含上一份轮转，读取失败时回退当前日志）共 ${logs.size} 行")
@@ -9620,7 +9620,7 @@ object HyperCarRepo {
         val ctx = requireNotNull(appCtx) { "Repo 未初始化" }
         val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US)
             .format(java.util.Date())
-        val name = "hypercar-log-$stamp.txt"
+        val name = "oneplay-mk5-log-$stamp.txt"
         val text = formatExportLogText(
             stamp = stamp,
             appVersion = DeviceInfo.appVersion(ctx),
@@ -9634,7 +9634,7 @@ object HyperCarRepo {
         val values = android.content.ContentValues().apply {
             put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name)
             put(android.provider.MediaStore.Downloads.MIME_TYPE, "text/plain")
-            put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/HyperCar")
+            put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/OnePlay-MK5")
             put(android.provider.MediaStore.Downloads.IS_PENDING, 1)
         }
         val resolver = ctx.contentResolver
@@ -9654,7 +9654,7 @@ object HyperCarRepo {
             },
             discard = { resolver.delete(uri, null, null) },
         )
-        "/storage/emulated/0/Download/HyperCar/$name"
+        "/storage/emulated/0/Download/OnePlay-MK5/$name"
     }
 
     // ---------------------------------------------------------------- 常量
@@ -9967,7 +9967,7 @@ object HyperCarRepo {
     private fun waitForSystemCarLife(ctx: Context, attempt: Long): String {
         if (!carWithEntries.current(attempt) || !sessionLive.get() || connectionAttemptId != attempt) return "已跳过过期车联守候"
         val detected=StartupRequirements.systemCarLifePackage(ctx) != null
-        val message="请在手机车联中打开 CarLife+ 的无线连接并开始连接，保持页面等待，HyperCar 会自动接入。"
+        val message="请在手机车联中打开 CarLife+ 的无线连接并开始连接，保持页面等待，OnePlay-MK5 会自动接入。"
         log("SYSTEM-CARLIFE: attempt=$attempt package_detected=$detected $message")
         return message
     }

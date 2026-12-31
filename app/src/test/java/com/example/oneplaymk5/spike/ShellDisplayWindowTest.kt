@@ -5,7 +5,7 @@ import org.junit.Test
 
 class ShellDisplayWindowTest {
     @Test fun amapCardFullscreenAndReconnectKeepTheRealDisplayDensity() {
-        val name = "hypercar-map-amap"
+        val name = "oneplay-mk5-map-amap"
         val card = Triple(836, 392, 192)
         val full = ShellDisplayWindow.resizeTarget(name, card, 1440, 480, 280)
         assertEquals(Triple(1440, 480, 192), full)
@@ -17,7 +17,7 @@ class ShellDisplayWindowTest {
 
     @Test fun onlyAmapPinsDpiAndDetachNeverResizes() {
         val old = Triple(1280, 480, 160)
-        for (name in listOf("hypercar-map-baidu", "hypercar-map-google", "hypercar-d1", "hypercar-media-card")) {
+        for (name in listOf("oneplay-mk5-map-baidu", "oneplay-mk5-map-google", "oneplay-mk5-d1", "oneplay-mk5-media-card")) {
             assertEquals(Triple(1280, 480, 240), ShellDisplayWindow.resizeTarget(name, old, 1280, 480, 240))
             assertNull(ShellDisplayWindow.resizeTarget(name, old, 0, 0, 0))
         }

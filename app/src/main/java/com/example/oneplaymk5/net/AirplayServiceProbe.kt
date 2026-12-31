@@ -47,7 +47,7 @@ class AirplayServiceProbe(
             }
             try {
                 multicastLock = context.applicationContext.getSystemService(WifiManager::class.java)
-                    ?.createMulticastLock("hypercar-mdns")?.apply { setReferenceCounted(false); acquire() }
+                    ?.createMulticastLock("oneplay-mk5-mdns")?.apply { setReferenceCounted(false); acquire() }
             } catch (error: Exception) { log("MDNS: multicast lock unavailable: ${error.message}") }
             log("MDNS: ${if (directIpv4Only) "direct IPv4" else "dual-stack"} browse _airplay._tcp.local (if=${interfaceName ?: "default"}, ${timeoutMillis}ms)")
             val endpoint = MdnsDiscovery(log).browse(timeoutMillis,

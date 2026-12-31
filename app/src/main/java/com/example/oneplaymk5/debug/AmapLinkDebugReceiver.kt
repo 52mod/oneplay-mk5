@@ -16,7 +16,7 @@ class AmapLinkDebugReceiver : BroadcastReceiver() {
         val start = intent.getBooleanExtra("start", true)
         HyperCarRepo.log("HUD-DEBUG: 收到调试广播 start=$start")
         // 顺带验证 MIUI「关联启动」白名单：用本 App 的 uid 直接拉起高德（不走 shell），
-        // 如果 MIUI 弹"允许 HyperCar 启动高德地图"就说明这条路能补齐白名单。
+        // 如果 MIUI 弹"允许 OnePlay-MK5 启动高德地图"就说明这条路能补齐白名单。
         if (intent.getBooleanExtra("startAmap", false)) {
             val launch = android.content.Intent("com.ucar.intent.action.UCAR").apply {
                 setComponent(

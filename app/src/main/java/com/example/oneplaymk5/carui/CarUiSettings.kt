@@ -53,6 +53,12 @@ object CarUiSettings {
     /** 投屏模式下指定的包名；空 = 跟随当前/默认音乐 App。 */
     var musicCardProjectionPackage: String by mutableStateOf("")
         private set
+    /**
+     * Selected packages of the editable short-video whitelist (defaults + user additions minus
+     * unticked defaults). Initial value = the five built-in defaults (as on a fresh install).
+     */
+    var shortVideoPackages: Set<String> by mutableStateOf(ShortVideoApps.DEFAULTS.toSet())
+        private set
 
     fun init(context: Context) {
         if (prefs != null) return
@@ -76,6 +82,9 @@ object CarUiSettings {
         wallpaper = CarWallpapers.fromId(p.getString("wallpaper", CarWallpaper.GUANGYING.id))
         musicCardMode = MusicCardMode.fromPreference(p.getString("music_card_mode", null))
         musicCardProjectionPackage = p.getString("music_card_projection_package", "").orEmpty()
+        shortVideoPackages = runCatching {
+            p.getStringSet("short_video_packages", null)?.filter { it.isNotBlank() }?.toSet()
+        }.getOrNull() ?: ShortVideoApps.DEFAULTS.toSet()
     }
 
     internal var homeMusicRatio by mutableStateOf<Float?>(null)
@@ -178,4 +187,19 @@ object CarUiSettings {
         prefs?.edit()?.putString("music_card_projection_package", packageName)?.apply()
     }
 
+
+    /** Tick / untick any package in the short-video whitelist (built-in defaults can be unticked too). */
+    fun updateShortVideoPackage(packageName: String, enabled: Boolean) {
+        val pkg = packageName.trim()
+        if (pkg.isEmpty()) return
+        val next = if (enabled) shortVideoPackages + pkg else shortVideoPackages - pkg
+        shortVideoPackages = next
+        prefs?.edit()?.putStringSet("short_video_packages", next)?.apply()
+    }
+
+    /** Restore the default selection (all five built-ins ticked, no extras). */
+    fun resetShortVideoPackages() {
+        shortVideoPackages = ShortVideoApps.DEFAULTS.toSet()
+        prefs?.edit()?.putStringSet("short_video_packages", shortVideoPackages)?.apply()
+    }
 }

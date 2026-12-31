@@ -160,7 +160,8 @@ private fun CarHomeContent(
     val weChat = remember(context, apps, locales) { ProjectionApps.weChat(context) }
         ?.takeIf { limits.allowsProjection(it.packageName, dialer) }
     var musicApps by remember(context, apps, locales) { mutableStateOf(MusicApps.installed(context)) }
-    val videoApps = remember(context, apps, locales) { ShortVideoApps.installed(context) }
+    val shortVideoPackages = CarUiSettings.shortVideoPackages
+    val videoApps = remember(context, apps, locales, shortVideoPackages) { ShortVideoApps.installed(context) }
     val selectedProjections = CarUiSettings.projectionPackages
     val customApps = remember(context, apps, selectedProjections, CarUiSettings.defaultMap, locales) {
         ProjectionApps.installed(context, selectedProjections)

@@ -119,7 +119,7 @@ class BrowserProjectionService : Service() {
 
     companion object {
         private const val NOTIFICATION = 3810
-        private const val CHANNEL = "hypercar.browser"
+        private const val CHANNEL = "oneplay_mk5.browser"
         private const val STOP = "com.example.oneplaymk5.webcast.STOP"
         private val mutable = MutableStateFlow(BrowserState())
         internal val state = mutable.asStateFlow()

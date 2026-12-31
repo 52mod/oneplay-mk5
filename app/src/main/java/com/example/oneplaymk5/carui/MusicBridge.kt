@@ -433,7 +433,7 @@ class MusicNotificationListener : NotificationListenerService() {
 
 object MusicBridge {
 
-    private const val TAG = "HyperCar-Music"
+    private const val TAG = "OnePlay-MK5-Music"
     private val main = Handler(Looper.getMainLooper())
 
     private val _state = MutableStateFlow(NowPlaying())
@@ -889,7 +889,7 @@ object MusicBridge {
     }
 
     @Volatile private var idleDisplayId = -1
-    private const val IDLE_DISPLAY_NAME = "hypercar-music"
+    private const val IDLE_DISPLAY_NAME = "oneplay-mk5-music"
 
     internal fun liveIdleDisplay(ctx: Context): Int {
         val id = idleDisplayId

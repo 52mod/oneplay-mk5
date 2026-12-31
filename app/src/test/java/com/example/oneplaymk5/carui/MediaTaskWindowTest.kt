@@ -719,8 +719,27 @@ class MediaTaskWindowTest {
                 ExecResult(0, "display windowing mode=$mode for displayId=8", "")
             }
         })
-        assertEquals(4, commands.size)
+        // The miss on the first get also asks `am stack list` (stack fallback) now; the second set succeeds.
+        assertEquals(5, commands.size)
+        assertEquals("am stack list", commands[2])
         assertFalse(MediaTaskWindow.fullscreen(8) { ExecResult(1, "", "timeout") })
+    }
+
+    @Test fun expandedTaskOkAcceptsRealBoundsRegardlessOfWhatWmGetSays() {
+        // 0.1.0.2 + criteria fix: success is judged by the task row (bounds + mode), because the
+        // device's `wm get-display-windowing-mode` keeps reporting fullscreen after set5.
+        assertTrue(MediaTaskWindow.expandedTaskOk(
+            MediaTaskWindow.Task(1, "[0,0][1731,720]", "p", 61, 1, true, "freeform"), 1731, 720))
+        assertTrue(MediaTaskWindow.expandedTaskOk(
+            MediaTaskWindow.Task(1, "[0,0][1731,720]", "p", 61, 1, true, "fullscreen"), 1731, 720))
+        assertFalse(MediaTaskWindow.expandedTaskOk(
+            MediaTaskWindow.Task(1, "[729,32][1001,688]", "p", 61, 1, true, "freeform"), 1731, 720))
+        assertFalse(MediaTaskWindow.expandedTaskOk(
+            MediaTaskWindow.Task(1, "[0,0][1731,720]", "p", 61, 1, true, null), 1731, 720))
+        assertFalse(MediaTaskWindow.expandedTaskOk(null, 1731, 720))
+        val stacks = "RootTask id=9270 displayId=61\n config={mWindowingMode=freeform}\n taskId=9270: p bounds=[0,0][1731,720]"
+        assertTrue(MediaTaskWindow.stackHasTaskMode(stacks, 61, "freeform"))
+        assertFalse(MediaTaskWindow.stackHasTaskMode("display windowing mode=fullscreen for displayId=61", 61, "freeform"))
     }
 
     @Test fun findsVisibleAppTaskOnlyOnTheRequestedDisplay() {

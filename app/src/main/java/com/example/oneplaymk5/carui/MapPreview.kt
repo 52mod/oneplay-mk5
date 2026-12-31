@@ -340,7 +340,7 @@ object MapPreview {
             card != null && visibleTarget === card
         }
     }
-    private fun displayName(provider: MapProvider) = "hypercar-map-${provider.id}"
+    private fun displayName(provider: MapProvider) = "oneplay-mk5-map-${provider.id}"
 
     /** A quick reconnect can keep both virtual displays and skip prepareProjection entirely. */
     internal suspend fun rebindProjection(context: android.content.Context, current: () -> Boolean) = lock.withLock {

@@ -83,7 +83,7 @@ class SpikeShellService @JvmOverloads constructor(context: Context? = null) : IS
     private val callAudioLifetime = CallAudioServiceLifetime()
     private val idle = ShellServiceIdle(SystemClock.elapsedRealtime(), IDLE_TIMEOUT_MS)
     private val idleExecutor = Executors.newSingleThreadScheduledExecutor { task ->
-        Thread(task, "hypercar-shell-idle").apply { isDaemon = true }
+        Thread(task, "oneplay-mk5-shell-idle").apply { isDaemon = true }
     }
     private val hostLock = Any()
     private val hostDeath = IBinder.DeathRecipient { stopForServiceExit("host_died") }
@@ -104,7 +104,7 @@ class SpikeShellService @JvmOverloads constructor(context: Context? = null) : IS
             return super.onTransact(code, data, reply, flags)
         }
         if (!hostContext.authorize(android.os.Binder.getCallingUid()))
-            throw SecurityException("HyperCar UserService caller UID mismatch")
+            throw SecurityException("OnePlay-MK5 UserService caller UID mismatch")
         if (!idle.begin()) throw DeadObjectException()
         return try { super.onTransact(code, data, reply, flags) }
         finally { idle.end(SystemClock.elapsedRealtime()) }
@@ -132,16 +132,16 @@ class SpikeShellService @JvmOverloads constructor(context: Context? = null) : IS
             // If AudioService is stuck, process exit releases the OFD lock and preserves the journal.
             SystemClock.sleep(750)
             Process.killProcess(Process.myPid())
-        }, "hypercar-shell-exit").apply { isDaemon = true; start() }
+        }, "oneplay-mk5-shell-exit").apply { isDaemon = true; start() }
         Thread({
             runCatching { wifiSelection.stopActive() }
-        }, "hypercar-shell-wifi-cleanup").apply { isDaemon = true; start() }
+        }, "oneplay-mk5-shell-wifi-cleanup").apply { isDaemon = true; start() }
         Thread({
             if (callAudio.isInitialized()) callAudio.value.stopForServiceExit()
             runCatching { stopAudioCapture() }
             runCatching { releaseDisplay() }
             runCatching { bluetoothDiscovery.stopActive() }
-        }, "hypercar-shell-cleanup").apply { isDaemon = true; start() }
+        }, "oneplay-mk5-shell-cleanup").apply { isDaemon = true; start() }
     }
 
     override fun attachHost(host: IBinder?): Boolean {
@@ -519,7 +519,7 @@ class SpikeShellService @JvmOverloads constructor(context: Context? = null) : IS
         val vd = displays[displayId] ?: return@synchronized "missing"
         runCatching {
             val target = vd.display
-            if (!target.isValid || target.displayId != displayId || !target.name.startsWith("hypercar-map-") ||
+            if (!target.isValid || target.displayId != displayId || !target.name.startsWith("oneplay-mk5-map-") ||
                 vd.surface?.isValid != true || target.state != Display.STATE_ON ||
                 !admission.isCurrent || target.state != Display.STATE_ON) return@synchronized "stale"
             vd.surface = null
@@ -535,7 +535,7 @@ class SpikeShellService @JvmOverloads constructor(context: Context? = null) : IS
         runCatching {
             val target = vd.display
             if (!target.isValid || target.displayId != displayId || vd.surface?.isValid != true ||
-                (target.name != "hypercar-d1" && !target.name.startsWith("hypercar-map-"))) return@synchronized "inactive"
+                (target.name != "oneplay-mk5-d1" && !target.name.startsWith("oneplay-mk5-map-"))) return@synchronized "inactive"
             if (target.state != Display.STATE_OFF) return@synchronized "already_changed"
             // This is deliberately display-scoped. Never use a device wake or a global power fallback.
             val api = Class.forName("android.hardware.display.DisplayManagerGlobal")
@@ -563,7 +563,7 @@ class SpikeShellService @JvmOverloads constructor(context: Context? = null) : IS
             }
             vd.surface = surface
             // A resized or reused map display can return to the ROM's default keyboard policy.
-            val ime = if (surface != null && name.startsWith("hypercar-map-")) {
+            val ime = if (surface != null && name.startsWith("oneplay-mk5-map-")) {
                 val grantedFlags = runCatching { vd.display.flags }.getOrNull()
                 " ime=${ShellDisplayWindow.configureIme(vd.display, grantedFlags, checkFirst = true)}"
             } else ""
@@ -935,7 +935,7 @@ class SpikeShellService @JvmOverloads constructor(context: Context? = null) : IS
         val scene = MapPresentation.entries.firstOrNull { it.mode == layout } ?: return "ERR invalid map layout"
         val target = AmapEntry.entries.getOrNull(entry) ?: return "ERR invalid AMap entry"
         if (admission == null) return "ERR map activity admission missing"
-        fun mapDisplay() = displays[displayId]?.display?.takeIf { it.isValid && it.name == "hypercar-map-amap" }
+        fun mapDisplay() = displays[displayId]?.display?.takeIf { it.isValid && it.name == "oneplay-mk5-map-amap" }
         val expected = synchronized(lock) { mapDisplay() } ?: return "ERR map display missing"
         val identity = android.os.Binder.clearCallingIdentity()
         return try {
@@ -1207,7 +1207,7 @@ class SpikeShellService @JvmOverloads constructor(context: Context? = null) : IS
     }
 
     private companion object {
-        private const val TAG = "HyperCar-SpikeShell"
+        private const val TAG = "OnePlay-MK5-SpikeShell"
         private const val IDLE_TIMEOUT_MS = 3 * 60_000L
         private val lock = Any()
         private var display: VirtualDisplay? = null

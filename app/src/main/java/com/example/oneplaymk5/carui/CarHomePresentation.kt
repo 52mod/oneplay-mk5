@@ -115,7 +115,7 @@ internal class CarHomePresentation private constructor(context: Context, private
     companion object {
         fun open(context: Context, surface: Surface, width: Int, height: Int, dpi: Int): CarHomePresentation {
             val manager = checkNotNull(context.getSystemService(DisplayManager::class.java))
-            val output = checkNotNull(manager.createVirtualDisplay("HyperCar Home", width, height, dpi, surface,
+            val output = checkNotNull(manager.createVirtualDisplay("OnePlay-MK5 Home", width, height, dpi, surface,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION or DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY))
             var presentation: CarHomePresentation? = null
             try {

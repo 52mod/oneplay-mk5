@@ -167,7 +167,7 @@ class YadeaProjectionService : Service() {
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP), pendingFlags)
         val stop = PendingIntent.getService(this, NOTIFICATION_ID, Intent(this, javaClass)
             .setAction(ACTION_STOP)
-            .setData(Uri.fromParts("hypercar-yadea-stop", stopTicket.id, null)), PendingIntent.FLAG_IMMUTABLE)
+            .setData(Uri.fromParts("oneplay-mk5-yadea-stop", stopTicket.id, null)), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(getString(R.string.notification_yadea))
@@ -282,7 +282,7 @@ class YadeaProjectionService : Service() {
                 if (owner == 0L) error("请先结束当前 CarPlay 会话")
                 if (stopping.get()) return outcome
                 wakeLock = getSystemService(PowerManager::class.java)
-                    .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HyperCar:YadeaProjection")
+                    .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "OnePlay-MK5:YadeaProjection")
                     .apply { setReferenceCounted(false); acquire() }
                 update { it.copy(link = LinkState.Negotiating("等待仪表协商尺寸和帧率…")) }
                 val connectivity = getSystemService(ConnectivityManager::class.java)
@@ -385,7 +385,7 @@ class YadeaProjectionService : Service() {
                     .put("width", sourceWidth).put("height", sourceHeight).put("fps", display.fps)
                     .put("carlife_source", source != YadeaSource.SelfDraw)
                     .put("system_carlife_source", source == YadeaSource.SystemCarLife)
-                    .put("hu_bt_address", deviceId).put("hu_bt_name", "HyperCar")
+                    .put("hu_bt_address", deviceId).put("hu_bt_name", "OnePlay-MK5")
                     .put("hu_manufacturer", "OnePlay-MK5").put("hu_model", "OnePlay-MK5 HU")
                     .put("carwith_cached_canvas", display.negotiated)
                     .put("carwith_cached_max_fps", display.fps)

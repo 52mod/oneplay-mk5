@@ -6,8 +6,8 @@ private val mapFocus = Regex("""\bmCurrentFocus=$MAP_WINDOW""")
 private val autoFocus = Regex("""\bmCurrentFocus=Window\{([0-9a-fA-F]+) u(\d+) com\.autonavi\.amapauto/com\.autonavi\.amapauto\.MainMapActivity\}""")
 
 internal fun instrumentMapProvider(displayName: String) = when (displayName) {
-    "hypercar-map-amap" -> MapProvider.AMAP
-    "hypercar-map-amap_auto" -> MapProvider.AMAP_AUTO
+    "oneplay-mk5-map-amap" -> MapProvider.AMAP
+    "oneplay-mk5-map-amap_auto" -> MapProvider.AMAP_AUTO
     else -> null
 }
 private val windowHeader = Regex("""^\s*Window #\d+ Window\{""")

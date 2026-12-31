@@ -29,7 +29,7 @@ internal class WechatCallAudio(
         incoming = value
         if (value) prepare()
     }
-    private fun trace(message: String) = Log.i("HyperCar", "WECHAT-AUDIO: $message")
+    private fun trace(message: String) = Log.i("OnePlay-MK5", "WECHAT-AUDIO: $message")
     private fun live() = !closed.get() && enabled() && offer.asBinder().isBinderAlive
     private fun now() = SystemClock.elapsedRealtime()
 
@@ -62,13 +62,13 @@ internal class WechatCallAudio(
                 val token = offer.currentToken()
                 if (token > 0 && live() && audio.mode == AudioManager.MODE_NORMAL) start(token, cleanup)
             } catch (e: Exception) {
-                Log.w("HyperCar", "WECHAT-AUDIO: stopped ${e.cause ?: e}", e)
+                Log.w("OnePlay-MK5", "WECHAT-AUDIO: stopped ${e.cause ?: e}", e)
             } finally {
                 cleanup.close()
                 busy.set(false)
                 trace("released")
             }
-        }, "hypercar-wechat").start()
+        }, "oneplay-mk5-wechat").start()
     }
 
     // Scope both policies to WeChat. Explicit builders supply the shell attribution on Android 17.

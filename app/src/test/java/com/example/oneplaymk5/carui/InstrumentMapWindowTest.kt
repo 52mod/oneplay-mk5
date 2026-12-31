@@ -27,11 +27,11 @@ class InstrumentMapWindowTest {
 
     @Test fun autoRequiresTheDedicatedDisplayAndExactAutoWindowWithoutIme() {
         val auto = "mCurrentFocus=Window{bf94ddb u0 com.autonavi.amapauto/com.autonavi.amapauto.MainMapActivity}"
-        val provider = checkNotNull(instrumentMapProvider("hypercar-map-amap_auto"))
+        val provider = checkNotNull(instrumentMapProvider("oneplay-mk5-map-amap_auto"))
         assertEquals(MapProvider.AMAP_AUTO, provider)
-        assertEquals(MapProvider.AMAP, instrumentMapProvider("hypercar-map-amap"))
-        assertNull(instrumentMapProvider("hypercar-map-amap_auto2"))
-        assertNull(instrumentMapProvider("hypercar-d1"))
+        assertEquals(MapProvider.AMAP, instrumentMapProvider("oneplay-mk5-map-amap"))
+        assertNull(instrumentMapProvider("oneplay-mk5-map-amap_auto2"))
+        assertNull(instrumentMapProvider("oneplay-mk5-d1"))
         val valid = "$card\n$auto\nmImeWindow=null"
         assertEquals(InstrumentMapWindow("bf94ddb", 0), instrumentMapWindow(valid.lineSequence(), 12, provider))
         assertNull(instrumentMapWindow(valid.lineSequence(), 12))

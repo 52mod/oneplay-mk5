@@ -168,7 +168,7 @@ class HomeSplitTest {
         var size = initial
         for (ratio in listOf(null, .7f, .18f, .45f, null)) {
             val pane = split.layout(split.musicWidth(ratio), null, true, 20, 48).map
-            size = ShellDisplayWindow.resizeTarget("hypercar-map-amap", size, pane.committed, 400, 240) ?: size
+            size = ShellDisplayWindow.resizeTarget("oneplay-mk5-map-amap", size, pane.committed, 400, 240) ?: size
             assertEquals(192, size.third)
             val oldTouch = input.current
             val oldFrame = instrument.current

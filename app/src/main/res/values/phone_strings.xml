@@ -257,6 +257,12 @@
     <string name="phone_no_matching_apps">"No matching apps"</string>
     <string name="phone_app_currently_unavailable">"App currently unavailable"</string>
     <string name="phone_done">"Done"</string>
+    <string name="phone_short_video_apps">"Short-video adaptive list"</string>
+    <string name="phone_short_video_apps_hint">"Ticked apps get the short-video treatment: ignore the orientation request and expand to the full 1731×720 window. The five built-in suggestions are ticked by default; untick any of them or add other apps below. Reopen the app for it to take effect."</string>
+    <string name="phone_short_video_builtin_title">"Built-in short-video apps (ticked by default)"</string>
+    <string name="phone_short_video_user_title">"Other apps"</string>
+    <string name="phone_short_video_reset">"Restore default ticks"</string>
+    <string name="phone_short_video_selected_count">"%1$d enabled"</string>
     <string name="phone_my_head_unit">"My head unit"</string>
     <string name="phone_electric_vehicles">"Electric vehicles"</string>
     <string name="phone_choose_a_head_unit_profile">"Choose a head unit profile"</string>

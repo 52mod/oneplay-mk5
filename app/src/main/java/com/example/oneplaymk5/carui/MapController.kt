@@ -339,11 +339,11 @@ object MapController {
             return when (provider) {
                 MapProvider.AMAP -> {
                     val dest = if (homeOrWork == "home") "home" else "corp"
-                    "androidamap://navi?sourceApplication=hypercar&poiname=${android.net.Uri.encode(if (dest == "home") "家" else "公司")}&dev=0&style=2"
+                    "androidamap://navi?sourceApplication=oneplay_mk5&poiname=${android.net.Uri.encode(if (dest == "home") "家" else "公司")}&dev=0&style=2"
                 }
                 MapProvider.BAIDU -> {
                     val label = if (homeOrWork == "home") "家" else "公司"
-                    "baidumap://map/navi?query=${android.net.Uri.encode(label)}&src=hypercar"
+                    "baidumap://map/navi?query=${android.net.Uri.encode(label)}&src=oneplay_mk5"
                 }
                 MapProvider.GOOGLE -> {
                     val label = if (homeOrWork == "home") "home" else "work"
@@ -355,8 +355,8 @@ object MapController {
         if (destination.isBlank()) return null
         val encoded = android.net.Uri.encode(destination)
         return when (provider) {
-            MapProvider.AMAP -> "androidamap://keywordNavi?sourceApplication=hypercar&keyword=$encoded&style=2"
-            MapProvider.BAIDU -> "baidumap://map/navi?query=$encoded&src=hypercar"
+            MapProvider.AMAP -> "androidamap://keywordNavi?sourceApplication=oneplay_mk5&keyword=$encoded&style=2"
+            MapProvider.BAIDU -> "baidumap://map/navi?query=$encoded&src=oneplay_mk5"
             MapProvider.GOOGLE -> "google.navigation:q=$encoded"
             MapProvider.AMAP_AUTO -> null
         }

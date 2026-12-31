@@ -52,7 +52,7 @@ internal class OpenAiCompatibleAsr(
         val isDeepSeek = baseUrl.lowercase().contains("deepseek.com")
         val endpoint = normalizeTranscriptionsUrl(baseUrl)
         val effectiveModel = model.trim().ifBlank { if (isDeepSeek) "deepseek-asr" else "whisper-1" }
-        val boundary = "----HyperCarAsr${UUID.randomUUID().toString().replace("-", "")}"
+        val boundary = "----OnePlay-MK5Asr${UUID.randomUUID().toString().replace("-", "")}"
         val startedAt = System.nanoTime()
 
         val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
